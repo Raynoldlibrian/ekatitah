@@ -1414,7 +1414,7 @@
               <option value="horizontal">Melebar (Horizontal)</option>
             </select>
             <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;background:#FFFBEB;border:1px solid #F59E0B;padding:4px 9px;border-radius:8px;color:#92400E">
-              <input type="checkbox" id="pokinShowCc" checked onchange="renderPokin()"> Tampilkan Crosscutting (CC)
+              <input type="checkbox" id="pokinShowCc" onchange="renderPokin()"> Tampilkan Crosscutting (CC)
             </label>
             <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
               <label>Zoom:</label>
@@ -4665,13 +4665,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
     function renderPkNaskahHtml(data){
       const E = escapeHtml;
-      const logoOrKopHtml = data.isKepala !== false
-        ? `<img src="${LOGO_INHU_BASE64}" alt="Lambang Daerah" class="garuda" onerror="this.src='logo inhu kecil.png'">`
-        : `<div class="pk-kop-spacer"><span>Ruang Kop Surat OPD (kosong saat cetak / unduh Word)</span></div>`;
       return `
         <div class="pk-doc-sheet">
           <div class="pk-doc-header-kop">
-            ${logoOrKopHtml}
+            <img src="${LOGO_INHU_BASE64}" alt="Lambang Daerah" class="garuda" onerror="this.src='logo inhu kecil.png'">
             <div class="kop-line1">PERJANJIAN KINERJA TAHUN ${E(data.tahun)}</div>
             <div class="kop-line2">${E(data.opdNama)}</div>
             ${data.unitLabel ? `<div class="kop-line2">${E(data.unitLabel)}</div>` : ''}
@@ -4959,14 +4956,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           <div class="Section1">
             
             <!-- ===== LEMBAR 1: NASKAH PERJANJIAN KINERJA ===== -->
-            ${data.isKepala !== false
-              ? `<div style="text-align:center;margin-bottom:20pt;">
-                  <img src="${LOGO_INHU_BASE64}" width="60" height="auto" style="margin-bottom:8pt;" alt="Logo"><br>`
-              : `<p style="margin:0;font-size:12pt;line-height:1.3;">&nbsp;</p>
-                 <p style="margin:0;font-size:12pt;line-height:1.3;">&nbsp;</p>
-                 <p style="margin:0;font-size:12pt;line-height:1.3;">&nbsp;</p>
-                 <p style="margin:0;font-size:12pt;line-height:1.3;">&nbsp;</p>
-                 <div style="text-align:center;margin-bottom:20pt;">`}
+            <div style="text-align:center;margin-bottom:20pt;">
+              <img src="${LOGO_INHU_BASE64}" width="60" height="auto" style="margin-bottom:8pt;" alt="Logo"><br>
               <div class="kop-line1">PERJANJIAN KINERJA TAHUN ${E(data.tahun)}</div>
               <div class="kop-line2">${E(data.opdNama)}</div>
               ${data.unitLabel ? `<div class="kop-line2">${E(data.unitLabel)}</div>` : ''}
@@ -5103,7 +5094,13 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         return null;
       }
       const opdSlug = (state.currentOpd ? state.currentOpd.nama_opd : 'OPD').replace(/[^a-zA-Z0-9]+/g, '_');
-      return { title:'CASCADING KINERJA (PENJENJANGAN KINERJA)', treeHtml, badgeHtml:'', filename:`Cascading_${opdSlug}.png` };
+      const showCc = !!(document.getElementById('pokinShowCc') && document.getElementById('pokinShowCc').checked);
+      return {
+        title: showCc ? 'CROSSCUTTING KINERJA (PENJENJANGAN LINTAS PERANGKAT DAERAH)' : 'CASCADING KINERJA (PENJENJANGAN KINERJA)',
+        treeHtml,
+        badgeHtml: '',
+        filename: `${showCc ? 'Crosscutting' : 'Cascading'}_${opdSlug}.png`
+      };
     }
 
     function openPreviewPokin(){

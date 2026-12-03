@@ -2941,10 +2941,10 @@ function getMakroExportPayload(which) {
   const maxDepth = (document.getElementById('cmDepth') || {}).value || '3';
   const showCc = !!(document.getElementById('cmShowCc') || {}).checked;
   return {
-    title: `CASCADING KINERJA MAKRO KABUPATEN INDRAGIRI HULU`,
-    subtitle: `Fokus: ${scope.toUpperCase()} · Kedalaman Level ${maxDepth}${showCc ? ' · Termasuk Crosscutting (CC)' : ''}`,
+    title: showCc ? `CROSSCUTTING KINERJA MAKRO KABUPATEN INDRAGIRI HULU` : `CASCADING KINERJA MAKRO KABUPATEN INDRAGIRI HULU`,
+    subtitle: `Fokus: ${scope.toUpperCase()} · Kedalaman Level ${maxDepth}${showCc ? ' · Crosscutting Lintas Perangkat Daerah (CC)' : ''}`,
     treeHtml: buildCascadingMakroHtml({ scope, opdId, maxDepth, showCc, forPrint: true }),
-    filename: `Cascading_Makro_Inhu_${scope.replace(/[^a-zA-Z0-9]+/g, '_')}.png`
+    filename: `${showCc ? 'Crosscutting' : 'Cascading'}_Makro_Inhu_${scope.replace(/[^a-zA-Z0-9]+/g, '_')}.png`
   };
 }
 
