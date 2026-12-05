@@ -2986,17 +2986,42 @@ function printAdminTree(which) {
   const d = getMakroExportPayload(which);
   if (!d || !d.treeHtml) return alert('Diagram kosong.');
   const styles = Array.from(document.querySelectorAll('style')).map(s => s.outerHTML).join('\n');
-  const win = window.open('', '_blank', 'width=1200,height=800');
-  if (!win) return alert('Popup diblokir browser. Izinkan popup untuk mencetak PDF.');
-  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(d.title)}</title>`
+  const old = document.getElementById('adminPrintFrame');
+  if (old) old.remove();
+  const iframe = document.createElement('iframe');
+  iframe.id = 'adminPrintFrame';
+  iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  document.body.appendChild(iframe);
+  const doc = iframe.contentDocument || iframe.contentWindow.document;
+  doc.open();
+  doc.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(d.title)}</title>`
     + `<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">${styles}`
-    + `<style>@page{size:A3 landscape;margin:10mm}body{background:#fff;padding:16px;font-family:'Plus Jakarta Sans',sans-serif}`
-    + `.pk-tree{transform-origin:top center}.no-print{margin-bottom:12px}@media print{.no-print{display:none!important}}</style>`
-    + `</head><body><div class="no-print"><button class="btn btn-primary btn-sm" onclick="window.print()"><i class="fa-solid fa-print"></i> Cetak / Simpan PDF</button></div>`
+    + `<style>@page{size:A3 landscape;margin:10mm}body{background:#fff;padding:12px;margin:0;font-family:'Plus Jakarta Sans',sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}`
+    + `#printTreeWrap{text-align:center;width:100%}#printTreeInner{display:inline-block;transform-origin:top center}</style>`
+    + `</head><body>`
     + `<div style="text-align:center;font-weight:800;font-size:18px;margin-bottom:4px">${esc(d.title)}</div>`
     + `<div style="text-align:center;font-size:12px;color:#475569;margin-bottom:14px">${esc(d.subtitle)}</div>`
-    + `<div style="text-align:center;overflow-x:auto">${d.treeHtml}</div></body></html>`);
-  win.document.close();
+    + `<div id="printTreeWrap"><div id="printTreeInner">${d.treeHtml}</div></div></body></html>`);
+  doc.close();
+  const triggerPrint = () => {
+    try {
+      const inner = doc.getElementById('printTreeInner');
+      if (inner) {
+        const maxW = 1480; // lebar efektif A3 landscape (~400mm @ 96dpi)
+        const w = inner.scrollWidth;
+        if (w > maxW) {
+          const sc = Math.max(0.25, maxW / w);
+          inner.style.transform = `scale(${sc.toFixed(3)})`;
+          inner.style.height = Math.ceil(inner.scrollHeight * sc) + 'px';
+        }
+      }
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    } catch (e) {
+      alert('Gagal membuka dialog cetak: ' + e.message);
+    }
+  };
+  setTimeout(triggerPrint, 350);
 }
 </script>
 </body>
