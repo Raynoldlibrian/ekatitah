@@ -1108,9 +1108,25 @@
   .pk-rev-item input{width:90px;padding:4px 7px;border:1px solid #D97706;border-radius:6px;text-align:center;font-weight:700;background:#fff}
   .pk-uang-strip{margin-top:10px;padding:9px 12px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:9px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}
   .pk-uang-strip input{width:160px;padding:5px 9px;border:1px solid #93C5FD;border-radius:7px;font-weight:700;text-align:right;background:#fff}
+  /* ===== Modul IKU (Indikator Kinerja Utama) ===== */
+  .iku-card{background:#fff;border:1px solid var(--line);border-left:4px solid var(--terracotta);border-radius:12px;padding:16px 18px;margin-bottom:14px;box-shadow:var(--sh-xs)}
+  .iku-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px dashed var(--line);margin-bottom:12px}
+  .iku-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .iku-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:10px}
+  .iku-fld label{display:block;font-size:11.5px;font-weight:700;color:var(--ink-soft);margin-bottom:4px}
+  .iku-fld input,.iku-fld select,.iku-fld textarea{width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:8px;font-size:12.5px;line-height:1.45;font-family:inherit;background:#fff}
+  .iku-fld textarea{resize:vertical;min-height:68px}
+  .iku-fld input:focus,.iku-fld select:focus,.iku-fld textarea:focus{outline:none;border-color:var(--terracotta);box-shadow:0 0 0 2px rgba(200,90,50,.12)}
+  .iku-smart-note{margin-top:10px;padding:8px 11px;border-radius:8px;font-size:12px;line-height:1.45;background:#F8FAFC;border:1px solid #E2E8F0;color:#334155}
+  .iku-smart-note.warn{background:#FFFBEB;border-color:#FCD34D;color:#92400E}
+  .iku-smart-note.ok{background:#F0FDF4;border-color:#86EFAC;color:#166534}
+  .iku-doc-cover{text-align:center;padding:48px 36px;border:2px double #1E293B;border-radius:8px;margin-bottom:24px;background:#fff}
+  .iku-doc-cover img{width:76px;height:auto;margin:0 auto 18px;display:block}
+  .iku-doc-bab{font-size:13pt;font-weight:800;text-align:center;text-transform:uppercase;margin:20px 0 12px;color:#000}
+  .iku-doc-sub{font-size:11.5pt;font-weight:700;margin:14px 0 6px;color:#000}
   @media (max-width:820px){
     .ra-tw-grid,.ra-tw-grid5{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .pk-input-grid{grid-template-columns:1fr}
+    .pk-input-grid,.iku-grid2,.iku-grid3{grid-template-columns:1fr}
     .pk-card{margin-left:0}
   }
 
@@ -1233,6 +1249,7 @@
       </div>
       <button data-tab="pohon" onclick="switchTab('pohon')"><span class="ic"><i class="fa-solid fa-tree"></i></span>Pohon Kinerja</button>
       <button data-tab="pokin" onclick="switchTab('pokin')"><span class="ic"><i class="fa-solid fa-sitemap"></i></span>Cascading</button>
+      <button data-tab="iku" onclick="switchTab('iku')"><span class="ic"><i class="fa-solid fa-award"></i></span>Indikator Kinerja Utama</button>
       <button data-tab="rencana" onclick="switchTab('rencana')"><span class="ic"><i class="fa-solid fa-calendar-days"></i></span>Rencana Aksi</button>
       <button data-tab="pkopd" onclick="switchTab('pkopd')"><span class="ic"><i class="fa-solid fa-file-contract"></i></span>Perjanjian Kinerja (PK)</button>
       <button data-tab="pengukuran" onclick="switchTab('pengukuran')"><span class="ic"><i class="fa-solid fa-chart-line"></i></span>Pengukuran Kinerja</button>
@@ -1478,6 +1495,28 @@
 </div>
 </section>
 
+      <!-- Panel Indikator Kinerja Utama (IKU) — Perbup Inhu 8/2022 & PermenPAN-RB 88/2021 -->
+      <section id="panel-iku" class="panel">
+        <div class="card" style="margin-bottom:18px">
+          <div class="panel-head">
+            <h2>Indikator Kinerja Utama (IKU) <span style="font-weight:500;font-size:13px;color:var(--muted)">— Perbup Inhu No. 8/2022 &amp; PermenPAN-RB 88/2021</span></h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-primary btn-sm" id="btnGenIkuAll" onclick="generateIkuAiUi('all')"><i class="fa-solid fa-wand-magic-sparkles"></i> Bantu Susun AI (Manual + 3 Bab)</button>
+              <button class="btn btn-line btn-sm" id="btnSaveIku" onclick="saveIkuUi()"><i class="fa-regular fa-floppy-disk"></i> Simpan IKU</button>
+              <button class="btn btn-primary btn-sm" style="background:var(--navy-deep);border-color:var(--navy-deep)" onclick="exportIkuDocx()"><i class="fa-solid fa-file-word"></i> Unduh Word (.doc)</button>
+              <button class="btn btn-line btn-sm" onclick="openPreviewIku()"><i class="fa-solid fa-print"></i> Cetak / PDF</button>
+            </div>
+          </div>
+          <div class="pk-sum-card" id="ikuSummary"></div>
+          <div class="vtab-row" id="ikuViewTabs" style="margin-bottom:16px">
+            <button class="vtab active" data-v="manual" onclick="switchIkuView('manual')"><i class="fa-solid fa-book-open"></i> Kamus / Manual IKU &amp; Audit SMART-C</button>
+            <button class="vtab" data-v="narasi" onclick="switchIkuView('narasi')"><i class="fa-solid fa-pen-nib"></i> Pengaturan &amp; Narasi Dokumen (3 Bab)</button>
+            <button class="vtab" data-v="preview" onclick="switchIkuView('preview')"><i class="fa-solid fa-file-lines"></i> Pratinjau Dokumen Resmi</button>
+          </div>
+          <div id="ikuContentWrap"></div>
+        </div>
+      </section>
+
       <!-- Panel Perjanjian Kinerja (PK) Kepala OPD & IKU (PermenPAN-RB 53/2014) -->
       <section id="panel-pkopd" class="panel">
         <div class="card" style="margin-bottom:18px">
@@ -1675,7 +1714,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     // ==================== KONFIG & DATA MASTER RPJMD 2025-2029 ====================
     const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzuKSLgyeGFEzeqHbuBrhiJK5tuVleGUze6QjetLkOaQIRByPe1DAZ2sVlOqATliFc4/exec';
     const TEMPLATE_SHEET_ID = '1_WIYT6FWa0fzy2iZnBqifxtRECKOjPB8MPpc9dbqqC0';
-    const PAGE_TITLES = { dashboard:'Dashboard', rpjmd:'RPJMD Kabupaten Indragiri Hulu (2025–2029)', sasaran:'Sasaran Renstra & Indikator', program:'Program', kegiatan:'Kegiatan', subkegiatan:'Subkegiatan', pokin:'Cascading Kinerja OPD', pohon:'Pohon Kinerja (berbasis outcome)', pkopd:'Perjanjian Kinerja (PK) Kepala OPD & IKU', rencana:'Rencana Aksi', pengukuran:'Pengukuran Kinerja', setting:'Pengaturan' };
+    const PAGE_TITLES = { dashboard:'Dashboard', rpjmd:'RPJMD Kabupaten Indragiri Hulu (2025–2029)', sasaran:'Sasaran Renstra & Indikator', program:'Program', kegiatan:'Kegiatan', subkegiatan:'Subkegiatan', pokin:'Cascading Kinerja OPD', pohon:'Pohon Kinerja (berbasis outcome)', iku:'Indikator Kinerja Utama (IKU)', pkopd:'Perjanjian Kinerja (PK) Kepala OPD & IKU', rencana:'Rencana Aksi', pengukuran:'Pengukuran Kinerja', setting:'Pengaturan' };
     const MASTER_RPJMD = {"visi": "TERWUJUDNYA KABUPATEN INDRAGIRI HULU SEBAGAI PUSAT PELAYANAN, INDUSTRI BARANG DAN JASA DALAM LINGKUNGAN MASYARAKAT YANG RELIGIUS, BERBUDAYA, SERTA SEJAHTERA PADA TAHUN 2029", "misi": [{"kode": 1, "uraian": "Meningkatkan dan mengembangkan kuantitas, kualitas dan pemerataan pembangunan infrastruktur berkeadilan untuk mewujudkan peningkatan pelayanan masyarakat guna mencapai kesejahteraan rakyat"}, {"kode": 2, "uraian": "Meningkatkan dan mengembangkan kualitas sumber daya manusia yang sehat dan menguasai serta menerapkan ilmu pengetahuan dan teknologi guna mewujudkan Kabupaten Indragiri Hulu sebagai salah satu pusat kebudayaan di Provinsi Riau"}, {"kode": 3, "uraian": "Memberdayakan masyarakat untuk mengelola potensi sumber daya ekonomi secara optimal sebagai landasan yang kokoh dalam pembangunan struktur perekonomian daerah dan masyarakat yang kuat berbasis kerakyatan yang bertumpu pada sistem agribisnis"}, {"kode": 4, "uraian": "Menata dan mengembangkan manajemen pemerintah daerah yang responsif, akuntabilitas, transformatif dan partisipatif sebagai perwujudan reformasi birokrasi"}, {"kode": 5, "uraian": "Mengoptimalkan pengelolaan dan pemanfaatan sumber daya alam yang berwawasan ramah lingkungan"}, {"kode": 6, "uraian": "Mengembangkan pembangunan pedesaan sebagai basis pembangunan daerah"}, {"kode": 7, "uraian": "Membangun kehidupan beragama, keharmonisan sosial dan menjaga kerukunan antar umat beragama dan etnis di antara semua warga"}], "items": [{"kode": "1.1", "level": "Tujuan", "misi_ke": 1, "uraian": "Meningkatkan Pemerataan pembangunan Infrastruktur yang berkualitas", "indikator": "Persentase Kualitas Layanan Infrastruktur", "satuan": "%", "b2024": "26,27", "t2025": "28,70", "t2026": "32,02", "t2027": "34,38", "t2028": "36,80", "t2029": "39,31", "t2030": "42,38"}, {"kode": "1.1.1", "level": "Sasaran", "misi_ke": 1, "uraian": "Meningkatnya kualitas Infrastruktur Jalan", "indikator": "Persentase Panjang Jaringan Jalan Dalam Kondisi Baik", "satuan": "%", "b2024": "17,59", "t2025": "21,35", "t2026": "22,48", "t2027": "23,61", "t2028": "24,73", "t2029": "26,85", "t2030": "27,98"}, {"kode": "1.1.2", "level": "Sasaran", "misi_ke": 1, "uraian": "Meningkatnya kualitas infrastruktur lingkungan perumahan dan permukiman", "indikator": "Rumah tangga dengan akses sanitasi aman", "satuan": "%", "b2024": "9,52", "t2025": "10,26", "t2026": "12,09", "t2027": "13,12", "t2028": "14,24", "t2029": "15,45", "t2030": "16,77"}, {"kode": "1.1.2", "level": "Sasaran", "misi_ke": 1, "uraian": "Meningkatnya kualitas infrastruktur lingkungan perumahan dan permukiman", "indikator": "Akses Rumah Tangga Perkotaan terhadap Air Siap Minum Perpipaan", "satuan": "%", "b2024": "13,57", "t2025": "20,55", "t2026": "27,27", "t2027": "33,99", "t2028": "40,71", "t2029": "49,42", "t2030": "56,14"}, {"kode": "1.1.3", "level": "Sasaran", "misi_ke": 1, "uraian": "Meningkatnya Infrastruktur pengelolaan sumber daya air", "indikator": "Persentase Jaringan Irigasi Dalam Kondisi Baik", "satuan": "%", "b2024": "20,80", "t2025": "21,35", "t2026": "23,40", "t2027": "24,50", "t2028": "25,65", "t2029": "26,85", "t2030": "28,11"}, {"kode": "1.1.4", "level": "Sasaran", "misi_ke": 1, "uraian": "Meningkatnya pelayanan transportasi", "indikator": "Rasio konektifitas", "satuan": "Rasio", "b2024": "0,548", "t2025": "0,623", "t2026": "0,656", "t2027": "0,656", "t2028": "0,656", "t2029": "0,711", "t2030": "0,711"}, {"kode": "2.1", "level": "Tujuan", "misi_ke": 2, "uraian": "Meningkatkan kualitas SDM yang Sehat, Cerdas dan berdaya saing", "indikator": "Indeks Pembangunan Manusia (IPM)", "satuan": "Indeks", "b2024": "72,75", "t2025": "72,83-72,99", "t2026": "73,16-73,40", "t2027": "73,51-73,70", "t2028": "73,87-74,04", "t2029": "74,30-74,52", "t2030": "75,04-75,32"}, {"kode": "2.1.1", "level": "Sasaran", "misi_ke": 2, "uraian": "Meningkatnya tingkat kesehatan Masyarakat", "indikator": "Umur Harapan Hidup", "satuan": "Tahun", "b2024": "70,89", "t2025": "73,79", "t2026": "74,00", "t2027": "74,20", "t2028": "74,41", "t2029": "74,64", "t2030": "74,87"}, {"kode": "2.1.2", "level": "Sasaran", "misi_ke": 2, "uraian": "Meningkatnya kualitas pendidikan masyarakat", "indikator": "Harapan Lama Sekolah (HLS)", "satuan": "Tahun", "b2024": "12,6", "t2025": "12,67", "t2026": "12,75", "t2027": "12,84", "t2028": "12,92", "t2029": "13,00", "t2030": "13,09"}, {"kode": "2.1.2", "level": "Sasaran", "misi_ke": 2, "uraian": "Meningkatnya kualitas pendidikan masyarakat", "indikator": "Rata-Rata Lama Sekolah (RLS)", "satuan": "Tahun", "b2024": "8,43", "t2025": "8,46", "t2026": "8,48", "t2027": "8,50", "t2028": "8,52", "t2029": "8,63", "t2030": "8,77"}, {"kode": "2.1.3", "level": "Sasaran", "misi_ke": 2, "uraian": "Meningkatnya literasi digital masyarakat", "indikator": "Indeks Masyarakat Digital Indonesia (Digi)", "satuan": "Indeks", "b2024": "42,62", "t2025": "43,45", "t2026": "43,88", "t2027": "44,33", "t2028": "44,86", "t2029": "45,22", "t2030": "45,58"}, {"kode": "2.1.3", "level": "Sasaran", "misi_ke": 2, "uraian": "Meningkatnya literasi digital masyarakat", "indikator": "Indeks Pemerintah Digital (Pemdi)", "satuan": "Indeks", "b2024": "-", "t2025": "1,3", "t2026": "1,4", "t2027": "1,5", "t2028": "1,6", "t2029": "1,7", "t2030": "2,0"}, {"kode": "2.1.4", "level": "Sasaran", "misi_ke": 2, "uraian": "Meningkatnya kesetaraan gender dan kualitas keluarga", "indikator": "Indeks Ketimpangan Gender (IKG)", "satuan": "Indeks", "b2024": "0,57", "t2025": "0,56", "t2026": "0,54", "t2027": "0,52", "t2028": "0,51", "t2029": "0,50", "t2030": "0,49"}, {"kode": "2.1.4", "level": "Sasaran", "misi_ke": 2, "uraian": "Meningkatnya kesetaraan gender dan kualitas keluarga", "indikator": "Indeks Pembangunan Keluarga", "satuan": "Indeks", "b2024": "66,3", "t2025": "67,5", "t2026": "68,6", "t2027": "69,7", "t2028": "70,7", "t2029": "71,7", "t2030": "72,6"}, {"kode": "2.2", "level": "Tujuan", "misi_ke": 2, "uraian": "Meningkatkan pengembangan kemajuan kebudayaan daerah", "indikator": "Persentase benda, bangunan, struktur, situs, dan kawasan cagar budaya yang telah ditetapkan terhadap total pendaftaran", "satuan": "%", "b2024": "10", "t2025": "13", "t2026": "15", "t2027": "18", "t2028": "20", "t2029": "21", "t2030": "24"}, {"kode": "2.2", "level": "Tujuan", "misi_ke": 2, "uraian": "Meningkatkan pengembangan kemajuan kebudayaan daerah", "indikator": "Persentase warisan budaya tak benda yang telah ditetapkan terhadap total pencatatan", "satuan": "%", "b2024": "4", "t2025": "4", "t2026": "5", "t2027": "6", "t2028": "7", "t2029": "8", "t2030": "9"}, {"kode": "2.2.1", "level": "Sasaran", "misi_ke": 2, "uraian": "Meningkatnya warisan budaya daerah", "indikator": "Persentase Cagar Budaya yang Ditetapkan terhadap Objek Diduga Cagar Budaya (ODCB) yang terverifikasi dan tervalidasi", "satuan": "%", "b2024": "8", "t2025": "10", "t2026": "11", "t2027": "12", "t2028": "13", "t2029": "14", "t2030": "15"}, {"kode": "2.2.2", "level": "Sasaran", "misi_ke": 2, "uraian": "Meningkatnya warisan budaya ekspresi", "indikator": "Jumlah warisan budaya tak benda yang dicatat dan didaftarkan (WBTB)", "satuan": "WBTB", "b2024": "100", "t2025": "150", "t2026": "200", "t2027": "250", "t2028": "300", "t2029": "350", "t2030": "400"}, {"kode": "3.1", "level": "Tujuan", "misi_ke": 3, "uraian": "Mewujudkan pembangunan ekonomi yang mandiri, kokoh dan berdaya saing", "indikator": "Pertumbuhan Ekonomi", "satuan": "%", "b2024": "3,74", "t2025": "4,08-4,47", "t2026": "4,1-4,5", "t2027": "4,11-4,55", "t2028": "4,13-4,59", "t2029": "4,15-4,64", "t2030": "4,17-4,69"}, {"kode": "3.1", "level": "Tujuan", "misi_ke": 3, "uraian": "Mewujudkan pembangunan ekonomi yang mandiri, kokoh dan berdaya saing", "indikator": "Kontribusi PDRB Kabupaten", "satuan": "%", "b2024": "5,45", "t2025": "5,59-5,55", "t2026": "5,68-5,64", "t2027": "5,77-5,74", "t2028": "5,87-5,83", "t2029": "5,96-5,92", "t2030": "6,03-5,99"}, {"kode": "3.1.1", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya kemandirian ekonomi daerah", "indikator": "Ekspor Barang dan Jasa", "satuan": "% PDRB", "b2024": "22,65", "t2025": "24,75", "t2026": "26,85", "t2027": "28,95", "t2028": "31,05", "t2029": "33,15", "t2030": "35,25"}, {"kode": "3.1.1", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya kemandirian ekonomi daerah", "indikator": "PDRB per kapita", "satuan": "Rp Juta", "b2024": "129,13", "t2025": "131,86-132,85", "t2026": "145,77-149,30", "t2027": "159,68-165,76", "t2028": "173,59-182,21", "t2029": "187,49-198,66", "t2030": "206,84-222,72"}, {"kode": "3.1.1", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya kemandirian ekonomi daerah", "indikator": "Kontribusi PDRB Industri Pengolahan", "satuan": "%", "b2024": "27,51", "t2025": "27,05-28,5", "t2026": "27,43-28,53", "t2027": "27,82-28,55", "t2028": "28,20-28,57", "t2029": "28,59-28,61", "t2030": "28,80-29,03"}, {"kode": "3.1.2", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya realisasi investasi daerah", "indikator": "Pembentukan Modal Tetap Bruto", "satuan": "% PDRB", "b2024": "35,53", "t2025": "36,39-36,31", "t2026": "36,17-36,09", "t2027": "35,94-35,87", "t2028": "35,72-35,64", "t2029": "35,49-35,42", "t2030": "35,19-35,13"}, {"kode": "3.1.3", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya Peran Koperasi, UMKM dalam ekonomi daerah", "indikator": "Rasio Kewirausahaan Daerah", "satuan": "%", "b2024": "8,93", "t2025": "9,13", "t2026": "9,33", "t2027": "9,53", "t2028": "9,73", "t2029": "9,93", "t2030": "10,13"}, {"kode": "3.1.3", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya Peran Koperasi, UMKM dalam ekonomi daerah", "indikator": "Rasio Volume Usaha Koperasi terhadap PDRB", "satuan": "%", "b2024": "0,51", "t2025": "0,56", "t2026": "0,61", "t2027": "0,65", "t2028": "0,69", "t2029": "0,72", "t2030": "0,75"}, {"kode": "3.1.4", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya Daya Saing Daerah", "indikator": "Indeks Daya Saing Daerah", "satuan": "Indeks", "b2024": "3,47", "t2025": "3,51", "t2026": "3,56", "t2027": "3,60", "t2028": "3,65", "t2029": "3,69", "t2030": "3,74"}, {"kode": "3.1.5", "level": "Sasaran", "misi_ke": 3, "uraian": "Mengurangi kemiskinan dan ketimpangan", "indikator": "Tingkat Kemiskinan", "satuan": "%", "b2024": "6,02", "t2025": "6,00-5,62", "t2026": "5,65-5,11", "t2027": "5,30-4,60", "t2028": "4,95-4,09", "t2029": "4,60-3,59", "t2030": "4,32-3,31"}, {"kode": "3.1.5", "level": "Sasaran", "misi_ke": 3, "uraian": "Mengurangi kemiskinan dan ketimpangan", "indikator": "Rasio Gini", "satuan": "Indeks", "b2024": "0,295", "t2025": "0,291-0,292", "t2026": "0,287-0,289", "t2027": "0,283-0,287", "t2028": "0,279-0,284", "t2029": "0,275-0,281", "t2030": "0,271-0,279"}, {"kode": "3.1.6", "level": "Sasaran", "misi_ke": 3, "uraian": "Mengurangi angka pengangguran", "indikator": "Tingkat Pengangguran Terbuka", "satuan": "%", "b2024": "2,55", "t2025": "2,46-2,33", "t2026": "2,44-2,55", "t2027": "2,42-2,17", "t2028": "2,41-2,09", "t2029": "2,40-2,01", "t2030": "2,31-1,93"}, {"kode": "3.2", "level": "Tujuan", "misi_ke": 3, "uraian": "Mewujudkan Pembangunan Pertanian yang mandiri dan berdaya saing", "indikator": "Indeks Ketahanan Pangan", "satuan": "Indeks", "b2024": "60,71", "t2025": "62,06", "t2026": "63,41", "t2027": "64,76", "t2028": "66,11", "t2029": "67,46", "t2030": "68,81"}, {"kode": "3.2.1", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya akses pangan masyarakat", "indikator": "Prevalensi Ketidakcukupan Konsumsi Pangan", "satuan": "%", "b2024": "11,22", "t2025": "10,84", "t2026": "10,33", "t2027": "9,82", "t2028": "8,51", "t2029": "8,81", "t2030": "8,30"}, {"kode": "3.2.2", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya Ketersediaan Pangan", "indikator": "Persentase dari Cadangan Pangan Pemerintah (CPP) yang ditetapkan", "satuan": "%", "b2024": "7,64", "t2025": "47,64", "t2026": "62,64", "t2027": "100", "t2028": "100", "t2029": "100", "t2030": "100"}, {"kode": "3.2.3", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya Pemanfaatan Pangan", "indikator": "Angka Kebutuhan Energi (AKE)", "satuan": "Angka", "b2024": "1960,4", "t2025": "1983,7", "t2026": "2006,9", "t2027": "2030,2", "t2028": "2053,5", "t2029": "2076,7", "t2030": "2100,0"}, {"kode": "3.3", "level": "Tujuan", "misi_ke": 3, "uraian": "Meningkatkan Perkembangan Ekonomi Kreatif dan Pariwisata", "indikator": "Rasio PDRB Penyediaan Akomodasi Makan dan Minum", "satuan": "% PDRB", "b2024": "0,010", "t2025": "0,71-0,81", "t2026": "0,73-0,83", "t2027": "0,75-0,85", "t2028": "0,77-0,87", "t2029": "0,78-0,88", "t2030": "0,79-0,89"}, {"kode": "3.3.1", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya kontribusi ekonomi kreatif", "indikator": "Proporsi PDRB Ekonomi Kreatif", "satuan": "%", "b2024": "-", "t2025": "0,54-0,56", "t2026": "0,54-0,56", "t2027": "0,54-0,56", "t2028": "0,54-0,56", "t2029": "0,55-0,54", "t2030": "0,54-0,56"}, {"kode": "3.3.2", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya pertumbuhan pariwisata", "indikator": "Jumlah Tamu Wisatawan", "satuan": "Orang", "b2024": "545074", "t2025": "490566", "t2026": "441509", "t2027": "485660", "t2028": "534226", "t2029": "587648", "t2030": "646413"}, {"kode": "4.1", "level": "Tujuan", "misi_ke": 4, "uraian": "Meningkatkan tata kelola pemerintahan yang baik", "indikator": "Indeks Reformasi Birokrasi", "satuan": "Indeks", "b2024": "73,33", "t2025": "69,33", "t2026": "70,49", "t2027": "71,65", "t2028": "72,82", "t2029": "74,00", "t2030": "75,19"}, {"kode": "4.1.1", "level": "Sasaran", "misi_ke": 4, "uraian": "Meningkatnya akuntabilitas penyelenggaraan pemerintahan daerah", "indikator": "Nilai akuntabilitas kinerja pemerintah (AKIP)", "satuan": "Nilai", "b2024": "66,87", "t2025": "73,25", "t2026": "74,45", "t2027": "75,66", "t2028": "76,90", "t2029": "78,16", "t2030": "79,43"}, {"kode": "4.1.1", "level": "Sasaran", "misi_ke": 4, "uraian": "Meningkatnya akuntabilitas penyelenggaraan pemerintahan daerah", "indikator": "Indeks Akses Keuangan Daerah (IKAD)", "satuan": "Indeks", "b2024": "-", "t2025": "4,27", "t2026": "4,40", "t2027": "4,54", "t2028": "4,67", "t2029": "4,81", "t2030": "4,94"}, {"kode": "4.1.2", "level": "Sasaran", "misi_ke": 4, "uraian": "Meningkatnya kualitas Pelayanan Publik", "indikator": "Indeks Pelayanan Publik", "satuan": "Poin", "b2024": "4,00", "t2025": "4,03", "t2026": "4,06", "t2027": "4,09", "t2028": "4,12", "t2029": "4,15", "t2030": "4,18"}, {"kode": "4.1.2", "level": "Sasaran", "misi_ke": 4, "uraian": "Meningkatnya kualitas Pelayanan Publik", "indikator": "Indeks Kepuasan Masyarakat", "satuan": "Poin", "b2024": "83,41", "t2025": "86,68", "t2026": "86,78", "t2027": "87,04", "t2028": "87,14", "t2029": "87,38", "t2030": "87,67"}, {"kode": "5.1", "level": "Tujuan", "misi_ke": 5, "uraian": "Meningkatkan kualitas lingkungan hidup", "indikator": "Indeks kualitas lingkungan hidup", "satuan": "Indeks", "b2024": "69,83", "t2025": "76,76", "t2026": "76,98", "t2027": "77,19", "t2028": "77,40", "t2029": "77,61", "t2030": "78,05"}, {"kode": "5.1.1", "level": "Sasaran", "misi_ke": 5, "uraian": "Meningkatnya kualitas air, udara dan tutupan lahan", "indikator": "Indeks kualitas air", "satuan": "Indeks", "b2024": "57,86", "t2025": "75,35", "t2026": "75,55", "t2027": "75,75", "t2028": "75,95", "t2029": "76,15", "t2030": "76,35"}, {"kode": "5.1.1", "level": "Sasaran", "misi_ke": 5, "uraian": "Meningkatnya kualitas air, udara dan tutupan lahan", "indikator": "Indeks kualitas udara", "satuan": "Indeks", "b2024": "91,35", "t2025": "78,93", "t2026": "79,23", "t2027": "79,53", "t2028": "79,83", "t2029": "80,13", "t2030": "80,43"}, {"kode": "5.1.1", "level": "Sasaran", "misi_ke": 5, "uraian": "Meningkatnya kualitas air, udara dan tutupan lahan", "indikator": "Indeks kualitas tutupan lahan", "satuan": "Indeks", "b2024": "50,60", "t2025": "75,19", "t2026": "75,26", "t2027": "75,33", "t2028": "75,40", "t2029": "75,47", "t2030": "75,54"}, {"kode": "5.1.2", "level": "Sasaran", "misi_ke": 5, "uraian": "Menurunnya intensitas Emisi Gas Rumah Kaca (GRK)", "indikator": "Penurunan Intensitas Emisi GRK", "satuan": "%", "b2024": "-", "t2025": "54,05", "t2026": "56,39", "t2027": "58,49", "t2028": "60,67", "t2029": "62,88", "t2030": "65,03"}, {"kode": "5.1.3", "level": "Sasaran", "misi_ke": 5, "uraian": "Mengurangi resiko bencana daerah", "indikator": "Indeks Risiko Bencana (IRB)", "satuan": "Indeks", "b2024": "124,65", "t2025": "121,00", "t2026": "118,97", "t2027": "117,97", "t2028": "116,98", "t2029": "116,00", "t2030": "115,03"}, {"kode": "5.1.3", "level": "Sasaran", "misi_ke": 5, "uraian": "Mengurangi resiko bencana daerah", "indikator": "Indeks Ketahanan Daerah (IKD)", "satuan": "Indeks", "b2024": "0,33", "t2025": "0,39", "t2026": "0,40", "t2027": "0,41", "t2028": "0,41", "t2029": "0,42", "t2030": "0,43"}, {"kode": "6.1", "level": "Tujuan", "misi_ke": 6, "uraian": "Meningkatkan Kemandirian desa", "indikator": "Indeks Desa", "satuan": "Indeks", "b2024": "-", "t2025": "0,41", "t2026": "0,47", "t2027": "0,75", "t2028": "0,79", "t2029": "0,94", "t2030": "1,00"}, {"kode": "6.1.1", "level": "Sasaran", "misi_ke": 6, "uraian": "Meningkatnya Ketahanan Lingkungan, Sosial, dan Ekonomi Desa", "indikator": "Indeks Ketahanan Lingkungan Desa", "satuan": "Indeks", "b2024": "-", "t2025": "0,12", "t2026": "0,14", "t2027": "0,25", "t2028": "0,26", "t2029": "0,31", "t2030": "0,32"}, {"kode": "6.1.1", "level": "Sasaran", "misi_ke": 6, "uraian": "Meningkatnya Ketahanan Lingkungan, Sosial, dan Ekonomi Desa", "indikator": "Indeks Ketahanan Sosial Desa", "satuan": "Indeks", "b2024": "-", "t2025": "0,14", "t2026": "0,16", "t2027": "0,25", "t2028": "0,26", "t2029": "0,32", "t2030": "0,34"}, {"kode": "6.1.1", "level": "Sasaran", "misi_ke": 6, "uraian": "Meningkatnya Ketahanan Lingkungan, Sosial, dan Ekonomi Desa", "indikator": "Indeks Ketahanan Ekonomi Desa", "satuan": "Indeks", "b2024": "-", "t2025": "0,15", "t2026": "0,17", "t2027": "0,25", "t2028": "0,27", "t2029": "0,31", "t2030": "0,34"}, {"kode": "6.1.2", "level": "Sasaran", "misi_ke": 6, "uraian": "Meningkatnya Penyelenggaraan Pemerintahan Desa", "indikator": "Nilai Kinerja Tata Kelola Pemerintahan Desa dan kualitas pembangunan", "satuan": "Nilai", "b2024": "0,78", "t2025": "0,80", "t2026": "0,82", "t2027": "0,84", "t2028": "0,86", "t2029": "0,88", "t2030": "0,90"}, {"kode": "7.1", "level": "Tujuan", "misi_ke": 7, "uraian": "Meningkatkan kerukunan, keharmonisan antar umat beragama dan etnis di antara semua warga", "indikator": "Persentase konflik bernuansa SARA", "satuan": "%", "b2024": "0", "t2025": "0", "t2026": "0", "t2027": "0", "t2028": "0", "t2029": "0", "t2030": "0"}, {"kode": "7.1.1", "level": "Sasaran", "misi_ke": 7, "uraian": "Meningkatnya Kerukunan Antar Umat Beragama", "indikator": "Jumlah konflik antar umat beragama", "satuan": "Kasus", "b2024": "0", "t2025": "0", "t2026": "0", "t2027": "0", "t2028": "0", "t2029": "0", "t2030": "0"}, {"kode": "7.1.2", "level": "Sasaran", "misi_ke": 7, "uraian": "Meningkatnya Keharmonisan Antar Etnis", "indikator": "Jumlah konflik antar etnis", "satuan": "Kasus", "b2024": "0", "t2025": "0", "t2026": "0", "t2027": "0", "t2028": "0", "t2029": "0", "t2030": "0"}]};
 
     const MASTER_RPJMD_PROGRAM = [
@@ -1971,6 +2010,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         pengukuranSasaran: r.pengukuranSasaran || [], pengukuranSubkegiatan: r.pengukuranSubkegiatan || [],
         pohonKinerja: r.pohonKinerja || [], pelaksanaan: r.pelaksanaan || [],
         crosscutting: r.crosscutting || [],
+        iku: r.iku || [],
+        ikuDok: r.ikuDok || {},
         infoOpd: r.infoOpd || { kepala_jabatan:'', kepala_nama:'', kepala_pangkat:'', kepala_nip:'' }
       };
       state.dokumen = null;
@@ -2080,6 +2121,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       if(tab === 'rpjmd') renderRpjmd();
       if(tab === 'pokin') renderPokin();
       if(tab === 'pohon') renderPohon();
+      if(tab === 'iku') renderIku();
       if(tab === 'pkopd') renderPkOpd();
       if(tab === 'rencana') renderRencana(false);
       if(tab === 'pengukuran') renderPengukuran();
@@ -2098,6 +2140,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       renderPokin();
       const activeEl = document.querySelector('.panel.active');
       const activeTab = activeEl ? activeEl.id.replace('panel-','') : 'dashboard';
+      if(activeTab === 'iku') renderIku();
       if(activeTab === 'pkopd') renderPkOpd();
       if(activeTab === 'rencana') renderRencana(false);
       renderPengukuran();
@@ -4386,6 +4429,531 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     }
 
     const LOGO_INHU_BASE64 = 'data:image/png;base64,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';
+    // ==================== MODUL INDIKATOR KINERJA UTAMA (IKU) — PERBUP INHU 8/2022 & PERMENPAN-RB 88/2021 ====================
+    let ikuViewMode = 'manual'; // 'manual' | 'narasi' | 'preview'
+    let ikuEditState = { opdId: '', items: {}, dok: {} };
+
+    const IKU_DASAR_HUKUM_BAKU = [
+      'Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah sebagaimana telah diubah beberapa kali terakhir dengan Undang-Undang Nomor 6 Tahun 2023 tentang Penetapan Peraturan Pemerintah Pengganti Undang-Undang Nomor 2 Tahun 2022 tentang Cipta Kerja menjadi Undang-Undang;',
+      'Peraturan Pemerintah Nomor 8 Tahun 2006 tentang Pelaporan Keuangan dan Kinerja Instansi Pemerintah;',
+      'Peraturan Pemerintah Nomor 18 Tahun 2016 tentang Perangkat Daerah sebagaimana telah diubah dengan Peraturan Pemerintah Nomor 72 Tahun 2019;',
+      'Peraturan Presiden Nomor 29 Tahun 2014 tentang Sistem Akuntabilitas Kinerja Instansi Pemerintah (SAKIP);',
+      'Peraturan Menteri Negara Pendayagunaan Aparatur Negara Nomor PER/09/M.PAN/5/2007 tentang Pedoman Umum Penetapan Indikator Kinerja Utama di Lingkungan Instansi Pemerintah;',
+      'Peraturan Menteri Negara Pendayagunaan Aparatur Negara Nomor PER/20/M.PAN/11/2008 tentang Pedoman Penyusunan Indikator Kinerja Utama;',
+      'Peraturan Menteri Pendayagunaan Aparatur Negara dan Reformasi Birokrasi Nomor 53 Tahun 2014 tentang Petunjuk Teknis Perjanjian Kinerja, Pelaporan Kinerja dan Tata Cara Reviu atas Laporan Kinerja Instansi Pemerintah;',
+      'Peraturan Menteri Pendayagunaan Aparatur Negara dan Reformasi Birokrasi Nomor 88 Tahun 2021 tentang Evaluasi Akuntabilitas Kinerja Instansi Pemerintah;',
+      'Peraturan Menteri Pendayagunaan Aparatur Negara dan Reformasi Birokrasi Nomor 89 Tahun 2021 tentang Penjenjangan Kinerja Instansi Pemerintah;',
+      'Peraturan Menteri Dalam Negeri Nomor 86 Tahun 2017 tentang Tata Cara Perencanaan, Pengendalian dan Evaluasi Pembangunan Daerah;',
+      'Peraturan Daerah Kabupaten Indragiri Hulu Nomor 3 Tahun 2025 tentang Rencana Pembangunan Jangka Menengah Daerah (RPJMD) Kabupaten Indragiri Hulu Tahun 2025–2029;',
+      'Peraturan Bupati Indragiri Hulu Nomor 8 Tahun 2022 tentang Indikator Kinerja Utama di Lingkungan Pemerintah Kabupaten Indragiri Hulu.'
+    ];
+
+    function ensureIkuEditState(forceFromWorkspace){
+      const opdId = state.currentOpd ? String(state.currentOpd.id_opd) : '';
+      if(!forceFromWorkspace && ikuEditState.opdId === opdId) return;
+      const items = {};
+      ((state.workspace && state.workspace.iku) || []).forEach(r => {
+        if(r && r.kode_indikator) items[String(r.kode_indikator)] = Object.assign({}, r);
+      });
+      const rawDok = (state.workspace && state.workspace.ikuDok) || {};
+      const dok = Object.assign({
+        periode: '2025–2029',
+        tanggal_penetapan: 'Januari ' + new Date().getFullYear(),
+        nomor_sk: '',
+        dasar_hukum_tambahan: '',
+        kata_pengantar: '',
+        latar_belakang: '',
+        maksud_tujuan: '',
+        tupoksi: '',
+        penutup: ''
+      }, rawDok);
+      ikuEditState = { opdId, items, dok };
+    }
+
+    function captureIkuDomToState(){
+      const wrap = document.getElementById('ikuContentWrap');
+      if(!wrap) return;
+      wrap.querySelectorAll('[data-iku-kode][data-iku-f]').forEach(el => {
+        const k = el.dataset.ikuKode, f = el.dataset.ikuF;
+        if(!k || !f) return;
+        ikuEditState.items[k] = ikuEditState.items[k] || { kode_indikator: k };
+        ikuEditState.items[k][f] = el.value;
+      });
+      wrap.querySelectorAll('[data-iku-dok]').forEach(el => {
+        const k = el.dataset.ikuDok;
+        if(k) ikuEditState.dok[k] = el.value;
+      });
+    }
+
+    function switchIkuView(mode){
+      captureIkuDomToState();
+      ikuViewMode = mode;
+      document.querySelectorAll('#ikuViewTabs .vtab').forEach(b => b.classList.toggle('active', b.dataset.v === mode));
+      renderIku(false);
+    }
+
+    function auditIkuSmartHeuristic(ind, manual){
+      const warns = [];
+      const nm = String(ind.indikator || '').trim();
+      if(/^(jumlah|banyaknya|tersusunnya|terlaksananya)\s+(dokumen|laporan|kegiatan|rapat|sosialisasi|surat)/i.test(nm)){
+        warns.push('Indikator masih berpola output administratif ("' + nm.split(' ').slice(0,3).join(' ') + '..."), pertimbangkan indikator outcome.');
+      }
+      const ys = ['2025','2026','2027','2028','2029'].map(y => pctNum(ind['target_' + y])).filter(v => v != null);
+      if(ys.length >= 4 && ys.every(v => Math.abs(v - 100) < 1e-9) && !(manual && String(manual.formula || '').trim())){
+        warns.push('Target datar 100% tiap tahun tanpa formula perhitungan yang jelas.');
+      }
+      const b24 = pctNum(ind.baseline_2024);
+      const pol = (manual && manual.polaritas) || 'Maximize';
+      if(b24 != null && ys.length >= 1 && pol === 'Maximize' && ys[0] < b24 - 1e-9){
+        warns.push('Target awal (' + ys[0] + ') lebih rendah dari baseline 2024 (' + b24 + ').');
+      }
+      if(!(manual && String(manual.definisi_operasional || '').trim())) warns.push('Definisi operasional belum diisi.');
+      if(!(manual && String(manual.formula || '').trim())) warns.push('Formula perhitungan belum diisi.');
+      const aiScore = manual && manual.skor_smart !== '' && manual.skor_smart != null ? parseInt(manual.skor_smart, 10) : null;
+      const calcScore = aiScore != null && !isNaN(aiScore) ? aiScore : Math.max(50, 95 - warns.length * 12);
+      const aiNote = manual && manual.catatan_smart ? String(manual.catatan_smart).trim() : '';
+      return { score: calcScore, warns, aiNote };
+    }
+
+    function ikuPeriodeYears(periodeStr){
+      const m = String(periodeStr || '').match(/(20\d{2})\s*[-–]\s*(20\d{2})/);
+      if(m){
+        const a = parseInt(m[1], 10), b = parseInt(m[2], 10);
+        if(b >= a && b - a <= 6){
+          const ys = []; for(let y = a; y <= b; y++) ys.push(String(y)); return ys;
+        }
+      }
+      return ['2025','2026','2027','2028','2029'];
+    }
+
+    function renderIku(reloadFromWorkspace){
+      const wrap = document.getElementById('ikuContentWrap');
+      if(!wrap) return;
+      ensureIkuEditState(reloadFromWorkspace === true);
+      const w = state.workspace || {};
+      const sasList = (w.sasaran || []).filter(r => r.level === 'Sasaran');
+      const indList = (w.sasaran || []).filter(r => r.level === 'Indikator');
+      const E = escapeHtml;
+
+      let lengkap = 0, sumSkor = 0;
+      indList.forEach(ind => {
+        const m = ikuEditState.items[String(ind.kode)] || {};
+        if(String(m.definisi_operasional || '').trim() && String(m.formula || '').trim()) lengkap++;
+        sumSkor += auditIkuSmartHeuristic(ind, m).score;
+      });
+      const avgSkor = indList.length ? Math.round(sumSkor / indList.length) : 0;
+
+      const sumEl = document.getElementById('ikuSummary');
+      if(sumEl){
+        sumEl.innerHTML = `
+          <div class="pk-sum-item"><div class="lbl"><i class="fa-solid fa-bullseye"></i> Sasaran Strategis OPD</div><div class="val">${sasList.length}</div></div>
+          <div class="pk-sum-item"><div class="lbl"><i class="fa-solid fa-award"></i> Total IKU (Indikator Sasaran)</div><div class="val">${indList.length}${indList.length > 5 ? ' <span style="font-size:11px;color:#B45309;font-weight:700">(Idealnya 3–5)</span>' : ''}</div></div>
+          <div class="pk-sum-item"><div class="lbl"><i class="fa-solid fa-book-open"></i> Kelengkapan Kamus / Manual IKU</div><div class="val">${lengkap} / ${indList.length}</div></div>
+          <div class="pk-sum-item"><div class="lbl"><i class="fa-solid fa-shield-halved"></i> Rata-rata Skor SMART-C</div><div class="val" style="color:${avgSkor>=80?'var(--success)':(avgSkor>=65?'#B45309':'var(--danger)')}">${indList.length ? avgSkor + '%' : '-'}</div></div>
+        `;
+      }
+
+      if(!indList.length){
+        wrap.innerHTML = `<div class="empty"><div class="ic"><i class="fa-solid fa-award"></i></div><p>Belum ada Indikator Sasaran Renstra. Tambahkan dulu di menu <b>Renstra → Sasaran Renstra</b> agar IKU dapat disusun.</p></div>`;
+        return;
+      }
+
+      if(ikuViewMode === 'preview'){
+        wrap.innerHTML = renderIkuDocumentHtml(false);
+        return;
+      }
+
+      if(ikuViewMode === 'narasi'){
+        const d = ikuEditState.dok;
+        wrap.innerHTML = `
+          <div class="msg msg-info" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <span><i class="fa-regular fa-lightbulb"></i> Narasi di bawah disusun <b>khusus &amp; unik untuk ${E(state.currentOpd ? state.currentOpd.nama_opd : 'OPD ini')}</b> agar tidak seragam antar OPD. Semua bagian tetap bebas diedit di sini maupun setelah diunduh ke Word (.doc).</span>
+            <button type="button" class="btn btn-primary btn-sm" id="btnGenIkuNarasi" onclick="generateIkuAiUi('narasi')"><i class="fa-solid fa-wand-magic-sparkles"></i> Susun Ulang Narasi Khas OPD (AI)</button>
+          </div>
+          <div class="iku-card" style="border-left-color:var(--navy-deep)">
+            <div class="iku-grid3" style="margin-top:0">
+              <div class="iku-fld"><label>Periode IKU</label><input type="text" data-iku-dok="periode" value="${E(d.periode || '2025–2029')}" placeholder="2025–2029 atau 2026–2030"></div>
+              <div class="iku-fld"><label>Tanggal Penetapan (Rengat, ...)</label><input type="text" data-iku-dok="tanggal_penetapan" value="${E(d.tanggal_penetapan || '')}" placeholder="Contoh: Januari 2026"></div>
+              <div class="iku-fld"><label>Nomor SK / Penetapan (Opsional)</label><input type="text" data-iku-dok="nomor_sk" value="${E(d.nomor_sk || '')}" placeholder="Kosongkan jika belum bernomor"></div>
+            </div>
+            <div class="iku-fld" style="margin-top:12px"><label>Kata Pengantar (Kepala OPD)</label><textarea rows="4" data-iku-dok="kata_pengantar" placeholder="Klik Bantu Susun AI atau ketik Kata Pengantar...">${E(d.kata_pengantar || '')}</textarea></div>
+            <div class="iku-fld" style="margin-top:12px"><label>BAB I — 1.1 Latar Belakang</label><textarea rows="5" data-iku-dok="latar_belakang" placeholder="Klik Bantu Susun AI untuk narasi latar belakang khas OPD...">${E(d.latar_belakang || '')}</textarea></div>
+            <div class="iku-fld" style="margin-top:12px"><label>BAB I — 1.2 Dasar Hukum Tambahan <small style="font-weight:400;color:var(--muted)">(UU 23/2014, Perpres 29/2014, PermenPAN-RB 88 &amp; 89/2021, Perda RPJMD No. 3/2025 &amp; Perbup IKU No. 8/2022 sudah otomatis tercantum; tambahkan Perbup SOTK dinas Anda bila perlu, 1 baris = 1 poin)</small></label><textarea rows="2" data-iku-dok="dasar_hukum_tambahan" placeholder="Contoh: Peraturan Bupati Indragiri Hulu Nomor ... Tahun ... tentang Kedudukan, Susunan Organisasi, Tugas dan Fungsi ...">${E(d.dasar_hukum_tambahan || '')}</textarea></div>
+            <div class="iku-fld" style="margin-top:12px"><label>BAB I — 1.3 Maksud dan Tujuan</label><textarea rows="4" data-iku-dok="maksud_tujuan" placeholder="Klik Bantu Susun AI atau ketik Maksud & Tujuan...">${E(d.maksud_tujuan || '')}</textarea></div>
+            <div class="iku-fld" style="margin-top:12px"><label>BAB I — 1.4 Tugas Pokok, Fungsi &amp; Struktur Organisasi</label><textarea rows="4" data-iku-dok="tupoksi" placeholder="Klik Bantu Susun AI atau ketik ringkasan Tupoksi OPD...">${E(d.tupoksi || '')}</textarea></div>
+            <div class="iku-fld" style="margin-top:12px"><label>BAB III — Penutup</label><textarea rows="3" data-iku-dok="penutup" placeholder="Klik Bantu Susun AI atau ketik Penutup...">${E(d.penutup || '')}</textarea></div>
+          </div>`;
+        return;
+      }
+
+      // Default tab: Kamus / Manual IKU & Audit SMART-C
+      const yrs = ikuPeriodeYears(ikuEditState.dok.periode);
+      let html = `<div class="msg msg-info"><i class="fa-solid fa-circle-info"></i> Lengkapi <b>Definisi Operasional, Formula, Polaritas, Sumber Data, dan Penanggung Jawab</b> per indikator di bawah (atau klik <b>Bantu Susun AI</b> di kanan atas untuk mengisi otomatis berdasarkan standar teknis KemenPAN-RB), lalu klik <b>Simpan IKU</b>.</div>`;
+      sasList.forEach((s, sIdx) => {
+        const myInds = indList.filter(i => String(i.kode_sasaran_induk) === String(s.kode));
+        if(!myInds.length) return;
+        const rpjmdCtx = pohonKonteksRpjmd(s.kode_sasaran_induk);
+        html += `<div class="titem t-sasaran t-head" style="margin-top:${sIdx>0?'16px':'0'}">
+          <span class="bdg b-sasaran">${E(s.kode)}</span><b>${E(s.uraian_sasaran)}</b>
+          ${rpjmdCtx.kodeSasaran ? `<div class="meta">Mendukung Sasaran RPJMD [${E(rpjmdCtx.kodeSasaran)}]: ${E(rpjmdCtx.sasaran || '')}</div>` : ''}
+        </div>`;
+        myInds.forEach(ind => {
+          const k = String(ind.kode);
+          const m = ikuEditState.items[k] || {};
+          const aud = auditIkuSmartHeuristic(ind, m);
+          const badgeCls = aud.score >= 80 && !aud.warns.length ? 'cap-ok' : (aud.score >= 65 ? 'cap-warn' : 'cap-bad');
+          const pol = m.polaritas || 'Maximize';
+          const perPel = m.periode_pelaporan || 'Tahunan';
+          html += `<div class="iku-card">
+            <div class="iku-card-head">
+              <div style="flex:1;min-width:220px">
+                <div><span class="bdg b-indikator">${E(k)}</span><b style="font-size:14px">${E(ind.indikator)}</b> <span style="color:var(--muted);font-size:12px">(${E(ind.satuan || '-')})</span></div>
+                <div class="meta" style="margin-top:5px">Baseline 2024: <b>${fmtVal(ind.baseline_2024)}</b> · Target ${yrs.map(y => `${y}: <b>${fmtVal(ind['target_'+y])}</b>`).join(' · ')}</div>
+              </div>
+              <div class="pk-card-badges">
+                <span class="pk-cap-badge ${badgeCls}"><i class="fa-solid fa-shield-halved"></i> SMART-C: ${aud.score}%</span>
+              </div>
+            </div>
+            <div class="iku-grid2">
+              <div class="iku-fld"><label>Definisi Operasional / Penjelasan *</label><textarea data-iku-kode="${E(k)}" data-iku-f="definisi_operasional" placeholder="Jelaskan makna, batasan, dan ruang lingkup indikator ini...">${E(m.definisi_operasional || '')}</textarea></div>
+              <div class="iku-fld"><label>Formula / Rumus Perhitungan *</label><textarea data-iku-kode="${E(k)}" data-iku-f="formula" placeholder="Contoh: (Jumlah layanan tepat waktu / Total permohonan layanan) x 100%">${E(m.formula || '')}</textarea></div>
+            </div>
+            <div class="iku-grid3">
+              <div class="iku-fld"><label>Polaritas</label>
+                <select data-iku-kode="${E(k)}" data-iku-f="polaritas">
+                  <option value="Maximize" ${pol==='Maximize'?'selected':''}>Maximize (Semakin tinggi semakin baik)</option>
+                  <option value="Minimize" ${pol==='Minimize'?'selected':''}>Minimize (Semakin rendah semakin baik)</option>
+                  <option value="Target" ${pol==='Target'?'selected':''}>Target (Sesuai rentang target)</option>
+                </select>
+              </div>
+              <div class="iku-fld"><label>Periode Pelaporan</label>
+                <select data-iku-kode="${E(k)}" data-iku-f="periode_pelaporan">
+                  <option value="Tahunan" ${perPel==='Tahunan'?'selected':''}>Tahunan</option>
+                  <option value="Semesteran" ${perPel==='Semesteran'?'selected':''}>Semesteran</option>
+                  <option value="Triwulanan" ${perPel==='Triwulanan'?'selected':''}>Triwulanan</option>
+                </select>
+              </div>
+              <div class="iku-fld"><label>Unit Penanggung Jawab Pengumpul Data</label><input type="text" data-iku-kode="${E(k)}" data-iku-f="penanggung_jawab" list="dlPejabatJabatan" value="${E(m.penanggung_jawab || '')}" placeholder="Contoh: Sekretariat / Bidang ..."></div>
+            </div>
+            <div class="iku-fld" style="margin-top:10px"><label>Sumber Data</label><input type="text" data-iku-kode="${E(k)}" data-iku-f="sumber_data" value="${E(m.sumber_data || '')}" placeholder="Contoh: Laporan Survei IKM, LKjIP, LHP Inspektorat, Data Sektoral OPD"></div>
+            ${(aud.aiNote || aud.warns.length) ? `<div class="iku-smart-note ${aud.warns.length ? 'warn' : 'ok'}">
+              <b><i class="fa-solid ${aud.warns.length ? 'fa-triangle-exclamation' : 'fa-circle-check'}"></i> Catatan Reviu SMART-C:</b>
+              ${aud.aiNote ? `<div>${E(aud.aiNote)}</div>` : ''}
+              ${aud.warns.length ? `<div style="margin-top:3px">• ${aud.warns.map(E).join('<br>• ')}</div>` : ''}
+            </div>` : ''}
+          </div>`;
+        });
+      });
+      wrap.innerHTML = html;
+    }
+
+    async function generateIkuAiUi(mode){
+      captureIkuDomToState();
+      const w = state.workspace || {};
+      const sasList = (w.sasaran || []).filter(r => r.level === 'Sasaran');
+      const indList = (w.sasaran || []).filter(r => r.level === 'Indikator');
+      if(!indList.length){ alert('Belum ada Indikator Sasaran Renstra.'); return; }
+      const rpjmdCtx = sasList.map(s => {
+        const ctx = pohonKonteksRpjmd(s.kode_sasaran_induk);
+        return ctx.kodeSasaran ? `[${ctx.kodeSasaran}] ${ctx.sasaran} (Tujuan: ${ctx.tujuan})` : '';
+      }).filter(Boolean).join('\n');
+      const pjCtx = pjLoad().map(p => p.jabatan + (p.nama ? ' (' + p.nama + ')' : '')).join(', ');
+      const periode = (ikuEditState.dok && ikuEditState.dok.periode) || '2025–2029';
+      const btnId = mode === 'narasi' ? 'btnGenIkuNarasi' : 'btnGenIkuAll';
+
+      await withBtnLock(btnId, async () => {
+        try{
+          const r = await callApi({
+            action: 'generateIkuAi',
+            id_opd: state.currentOpd.id_opd,
+            token: state.currentOpd.token,
+            periode,
+            rpjmd_context: rpjmdCtx,
+            pejabat_context: pjCtx,
+            mode: mode || 'all'
+          });
+          if(!r.success){ if(r.session_expired){ doLogout(true); return; } throw new Error(r.message); }
+          state.workspace.iku = r.iku || [];
+          state.workspace.ikuDok = r.ikuDok || {};
+          ensureIkuEditState(true);
+          renderIku(false);
+          alert(r.message || 'Draf IKU berhasil disusun AI.');
+        }catch(e){ alert('Gagal menyusun IKU dengan AI: ' + e.message); }
+      });
+    }
+
+    async function saveIkuUi(){
+      captureIkuDomToState();
+      const indList = ((state.workspace && state.workspace.sasaran) || []).filter(r => r.level === 'Indikator');
+      const items = indList.map(ind => {
+        const k = String(ind.kode);
+        const m = ikuEditState.items[k] || {};
+        return {
+          kode_indikator: k,
+          definisi_operasional: m.definisi_operasional || '',
+          formula: m.formula || '',
+          polaritas: m.polaritas || 'Maximize',
+          sumber_data: m.sumber_data || '',
+          penanggung_jawab: m.penanggung_jawab || '',
+          periode_pelaporan: m.periode_pelaporan || 'Tahunan',
+          skor_smart: m.skor_smart != null ? m.skor_smart : '',
+          catatan_smart: m.catatan_smart || ''
+        };
+      });
+      await withBtnLock('btnSaveIku', async () => {
+        try{
+          const r = await callApi({
+            action: 'saveIkuBatch',
+            id_opd: state.currentOpd.id_opd,
+            token: state.currentOpd.token,
+            payload: JSON.stringify({ items, dok: ikuEditState.dok })
+          });
+          if(!r.success){ if(r.session_expired){ doLogout(true); return; } throw new Error(r.message); }
+          state.workspace.iku = r.iku || [];
+          state.workspace.ikuDok = r.ikuDok || {};
+          ensureIkuEditState(true);
+          renderIku(false);
+          alert(r.message || 'Data IKU berhasil disimpan ke Google Sheets.');
+        }catch(e){ alert('Gagal menyimpan IKU: ' + e.message); }
+      });
+    }
+
+    function fmtIkuParagraphs(txt, fallback){
+      const raw = String(txt || fallback || '').trim();
+      if(!raw) return '<p>-</p>';
+      return raw.split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => `<p style="text-align:justify;margin:0 0 8pt 0;line-height:1.5">${escapeHtml(l)}</p>`).join('');
+    }
+
+    function renderIkuDocumentHtml(isWord){
+      captureIkuDomToState();
+      const E = escapeHtml;
+      const w = state.workspace || {};
+      const opdNama = state.currentOpd ? state.currentOpd.nama_opd : 'Perangkat Daerah';
+      const opdUpper = opdNama.toUpperCase();
+      const d = ikuEditState.dok || {};
+      const periode = d.periode || '2025–2029';
+      const tgl = d.tanggal_penetapan || ('Januari ' + new Date().getFullYear());
+      const yrs = ikuPeriodeYears(periode);
+      const kep = getKepalaOpdInfo();
+      const kepJab = kep.kepala_jabatan || ('Kepala ' + opdNama);
+      const kepNama = kep.kepala_nama || '(Nama Kepala OPD Belum Diisi)';
+      const kepPangkat = kep.kepala_pangkat || '';
+      const kepNip = kep.kepala_nip || '-';
+
+      const sasList = (w.sasaran || []).filter(r => r.level === 'Sasaran');
+      const indList = (w.sasaran || []).filter(r => r.level === 'Indikator');
+      const progs = w.program || [];
+
+      const extraHukum = String(d.dasar_hukum_tambahan || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
+      const allHukum = IKU_DASAR_HUKUM_BAKU.concat(extraHukum);
+
+      const tblClass = isWord ? 'kinerja' : 'doc-table';
+      const pageBreak = isWord ? '<div class="page-break"></div>' : '<div style="margin:26px 0;border-top:2px dashed var(--line)"></div>';
+
+      // Tabel 2.1: Matriks Penetapan IKU
+      let matRows = '', noS = 0;
+      sasList.forEach(s => {
+        const inds = indList.filter(i => String(i.kode_sasaran_induk) === String(s.kode));
+        if(!inds.length) return;
+        noS++;
+        inds.forEach((ind, idx) => {
+          matRows += `<tr>
+            ${idx===0 ? `<td rowspan="${inds.length}" style="text-align:center;vertical-align:top;font-weight:bold">${noS}</td>` : ''}
+            ${idx===0 ? `<td rowspan="${inds.length}" style="vertical-align:top;font-weight:bold">${E(s.uraian_sasaran)}</td>` : ''}
+            <td style="vertical-align:top">${E(ind.indikator)}</td>
+            <td style="text-align:center;vertical-align:top">${E(ind.satuan || '-')}</td>
+            <td style="text-align:center;vertical-align:top">${fmtVal(ind.baseline_2024)}</td>
+            ${yrs.map(y => `<td style="text-align:center;vertical-align:top;font-weight:bold">${fmtVal(ind['target_'+y])}</td>`).join('')}
+          </tr>`;
+        });
+      });
+
+      // Tabel 2.2: Kamus / Manual IKU
+      let kamusRows = '';
+      indList.forEach((ind, idx) => {
+        const m = ikuEditState.items[String(ind.kode)] || {};
+        kamusRows += `<tr>
+          <td style="text-align:center;vertical-align:top;font-weight:bold">${idx+1}</td>
+          <td style="vertical-align:top;font-weight:bold">${E(ind.indikator)}<br><small style="font-weight:normal;color:#475569">Satuan: ${E(ind.satuan||'-')} · Polaritas: ${E(m.polaritas||'Maximize')}</small></td>
+          <td style="vertical-align:top;text-align:justify">${E(m.definisi_operasional || '-')}</td>
+          <td style="vertical-align:top">${E(m.formula || '-')}</td>
+          <td style="vertical-align:top">${E(m.sumber_data || '-')}</td>
+          <td style="vertical-align:top">${E(m.penanggung_jawab || '-')}<br><small style="color:#475569">(${E(m.periode_pelaporan || 'Tahunan')})</small></td>
+        </tr>`;
+      });
+
+      // Tabel 2.3: Cascading Sasaran -> Program Pendukung
+      let cascRows = '', noC = 0;
+      sasList.forEach(s => {
+        const myProgs = progs.filter(p => String(p.kode_sasaran_induk) === String(s.kode));
+        noC++;
+        if(!myProgs.length){
+          cascRows += `<tr><td style="text-align:center">${noC}</td><td style="font-weight:bold">${E(s.uraian_sasaran)}</td><td>-</td><td>-</td></tr>`;
+        } else {
+          myProgs.forEach((p, pi) => {
+            cascRows += `<tr>
+              ${pi===0 ? `<td rowspan="${myProgs.length}" style="text-align:center;vertical-align:top;font-weight:bold">${noC}</td>` : ''}
+              ${pi===0 ? `<td rowspan="${myProgs.length}" style="vertical-align:top;font-weight:bold">${E(s.uraian_sasaran)}</td>` : ''}
+              <td style="vertical-align:top">${E(p.nama_program)}${p.indikator_outcome ? `<br><small style="color:#475569">Indikator: ${E(p.indikator_outcome)} (${E(p.satuan||'-')})</small>` : ''}</td>
+              <td style="vertical-align:top">${E(p.penanggung_jawab || '-')}</td>
+            </tr>`;
+          });
+        }
+      });
+
+      const ttdBlock = isWord
+        ? `<table class="ttd" style="margin-top:26pt;"><tr><td style="width:45%">&nbsp;</td><td style="width:55%;text-align:center">Rengat, ${E(tgl)}<br>${E(kepJab).toUpperCase()}<br><br><br><br><br><b>${E(kepNama)}</b>${kepPangkat ? '<br>'+E(kepPangkat) : ''}<br>NIP. ${E(kepNip)}</td></tr></table>`
+        : `<div class="pk-doc-ttd-wrap" style="margin-top:28px"><div class="pk-doc-ttd-date"><div class="date-inner">Rengat, ${E(tgl)}<br>${E(kepJab).toUpperCase()}<br><br><br><br><b>${E(kepNama)}</b>${kepPangkat ? '<br>'+E(kepPangkat) : ''}<br>NIP. ${E(kepNip)}</div></div></div>`;
+
+      const defKp = `Puji syukur ke hadirat Tuhan Yang Maha Esa atas tersusunnya Dokumen Indikator Kinerja Utama (IKU) ${opdNama} Kabupaten Indragiri Hulu Tahun ${periode}. Dokumen ini disusun sebagai pedoman pengukuran keberhasilan pencapaian sasaran strategis dan wujud komitmen penerapan Sistem Akuntabilitas Kinerja Instansi Pemerintah (SAKIP).`;
+      const defLb = `Dalam rangka mewujudkan tata kelola pemerintahan yang bersih, akuntabel, dan berorientasi pada hasil (result-oriented government), ${opdNama} Kabupaten Indragiri Hulu menetapkan Indikator Kinerja Utama (IKU) Tahun ${periode} sebagai ukuran keberhasilan pencapaian tujuan dan sasaran strategis yang selaras dengan RPJMD Kabupaten Indragiri Hulu Tahun 2025–2029.`;
+      const defMt = `Maksud penetapan IKU ini adalah menyediakan tolok ukur kinerja utama bagi ${opdNama} Kabupaten Indragiri Hulu. Tujuannya meliputi: (1) memperoleh informasi kinerja yang penting dan diperlukan dalam penyelenggaraan manajemen kinerja secara baik; (2) menyelaraskan perencanaan, penganggaran, dan pelaporan kinerja; serta (3) memperkuat dasar penyusunan Perjanjian Kinerja, Rencana Aksi, dan LKjIP.`;
+      const defTupoksi = `${opdNama} merupakan unsur perangkat daerah di lingkungan Pemerintah Kabupaten Indragiri Hulu yang melaksanakan urusan pemerintahan sesuai tugas pokok dan fungsinya guna mendukung pencapaian visi dan misi Kabupaten Indragiri Hulu.`;
+      const defPenutup = `Dengan ditetapkannya Dokumen Indikator Kinerja Utama (IKU) ${opdNama} Kabupaten Indragiri Hulu Tahun ${periode}, diharapkan seluruh jajaran unit kerja memiliki pedoman yang jelas dalam mewujudkan target kinerja secara terukur, transparan, dan akuntabel.`;
+
+      return `<div class="${isWord ? '' : 'pk-doc-sheet'}">
+        <!-- COVER -->
+        <div class="${isWord ? 'cover-box' : 'iku-doc-cover'}" style="text-align:center;${isWord ? 'padding:48pt 24pt;border:2pt double #000;' : ''}">
+          <img src="${LOGO_INHU_BASE64}" width="76" height="auto" style="margin:0 auto 16pt;display:block" alt="Lambang Kabupaten Indragiri Hulu">
+          <div style="font-size:16pt;font-weight:bold;letter-spacing:0.04em;margin-bottom:6pt">INDIKATOR KINERJA UTAMA (IKU)</div>
+          <div style="font-size:14pt;font-weight:bold;margin-bottom:4pt">${E(opdUpper)}</div>
+          <div style="font-size:13pt;font-weight:bold;margin-bottom:18pt">TAHUN ${E(periode)}</div>
+          ${d.nomor_sk ? `<div style="font-size:11pt;margin-bottom:24pt">Nomor: ${E(d.nomor_sk)}</div>` : '<div style="height:24pt"></div>'}
+          <div style="font-size:12pt;font-weight:bold;margin-top:42pt">PEMERINTAH KABUPATEN INDRAGIRI HULU<br>PROVINSI RIAU<br>${E(tgl)}</div>
+        </div>
+
+        ${pageBreak}
+
+        <!-- KATA PENGANTAR -->
+        <div class="iku-doc-bab" style="text-align:center;font-weight:bold;font-size:13pt;margin-bottom:14pt">KATA PENGANTAR</div>
+        ${fmtIkuParagraphs(d.kata_pengantar, defKp)}
+        ${ttdBlock}
+
+        ${pageBreak}
+
+        <!-- BAB I -->
+        <div class="iku-doc-bab" style="text-align:center;font-weight:bold;font-size:13pt;margin-bottom:12pt">BAB I<br>PENDAHULUAN</div>
+        <div class="iku-doc-sub" style="font-weight:bold;margin:10pt 0 4pt">1.1 Latar Belakang</div>
+        ${fmtIkuParagraphs(d.latar_belakang, defLb)}
+
+        <div class="iku-doc-sub" style="font-weight:bold;margin:12pt 0 4pt">1.2 Landasan Hukum</div>
+        <ol style="margin:4pt 0 10pt 18pt;padding:0;text-align:justify;line-height:1.5">
+          ${allHukum.map(h => `<li style="margin-bottom:3pt">${E(h)}</li>`).join('')}
+        </ol>
+
+        <div class="iku-doc-sub" style="font-weight:bold;margin:12pt 0 4pt">1.3 Maksud dan Tujuan</div>
+        ${fmtIkuParagraphs(d.maksud_tujuan, defMt)}
+
+        <div class="iku-doc-sub" style="font-weight:bold;margin:12pt 0 4pt">1.4 Tugas Pokok, Fungsi, dan Struktur Organisasi</div>
+        ${fmtIkuParagraphs(d.tupoksi, defTupoksi)}
+
+        ${pageBreak}
+
+        <!-- BAB II -->
+        <div class="iku-doc-bab" style="text-align:center;font-weight:bold;font-size:13pt;margin-bottom:12pt">BAB II<br>PENETAPAN INDIKATOR KINERJA UTAMA</div>
+        <div class="iku-doc-sub" style="font-weight:bold;margin:8pt 0 4pt">2.1 Kriteria Indikator Kinerja Utama (SMART-C)</div>
+        <p style="text-align:justify;margin:0 0 8pt 0;line-height:1.5">Penetapan Indikator Kinerja Utama ${E(opdNama)} berpedoman pada prinsip <b>SMART-C</b> (<i>Specific, Measurable, Achievable, Relevant, Time-bound,</i> dan <i>Continuously Improved</i>) sebagaimana diamanatkan dalam PermenPAN-RB Nomor 88 Tahun 2021 dan Peraturan Bupati Indragiri Hulu Nomor 8 Tahun 2022.</p>
+
+        <div class="iku-doc-sub" style="font-weight:bold;margin:12pt 0 6pt">2.2 Matriks Penetapan IKU ${E(opdNama)} Tahun ${E(periode)}</div>
+        <div class="${isWord ? '' : 'doc-wrap'}">
+          <table class="${tblClass}" style="width:100%;border-collapse:collapse;font-size:${isWord?'9.5pt':'11px'}">
+            <thead>
+              <tr class="hdr">
+                <th rowspan="2" style="width:32px">No</th>
+                <th rowspan="2">Sasaran Strategis</th>
+                <th rowspan="2">Indikator Kinerja Utama (IKU)</th>
+                <th rowspan="2" style="width:65px">Satuan</th>
+                <th rowspan="2" style="width:60px">Baseline 2024</th>
+                <th colspan="${yrs.length}">Target Kinerja</th>
+              </tr>
+              <tr class="hdr">${yrs.map(y => `<th>${y}</th>`).join('')}</tr>
+            </thead>
+            <tbody>${matRows}</tbody>
+          </table>
+        </div>
+
+        <div class="iku-doc-sub" style="font-weight:bold;margin:14pt 0 6pt">2.3 Kamus / Manual Indikator Kinerja Utama</div>
+        <div class="${isWord ? '' : 'doc-wrap'}">
+          <table class="${tblClass}" style="width:100%;border-collapse:collapse;font-size:${isWord?'9pt':'11px'}">
+            <thead>
+              <tr class="hdr">
+                <th style="width:28px">No</th>
+                <th style="width:18%">Indikator Kinerja Utama</th>
+                <th style="width:28%">Definisi Operasional / Penjelasan</th>
+                <th style="width:22%">Formula / Rumus Perhitungan</th>
+                <th style="width:14%">Sumber Data</th>
+                <th style="width:14%">Penanggung Jawab</th>
+              </tr>
+            </thead>
+            <tbody>${kamusRows}</tbody>
+          </table>
+        </div>
+
+        <div class="iku-doc-sub" style="font-weight:bold;margin:14pt 0 6pt">2.4 Keterkaitan Sasaran Strategis dengan Program Pendukung (Cascading)</div>
+        <div class="${isWord ? '' : 'doc-wrap'}">
+          <table class="${tblClass}" style="width:100%;border-collapse:collapse;font-size:${isWord?'9.5pt':'11px'}">
+            <thead>
+              <tr class="hdr">
+                <th style="width:32px">No</th>
+                <th style="width:30%">Sasaran Strategis</th>
+                <th>Program Pendukung &amp; Indikator Outcome</th>
+                <th style="width:20%">Penanggung Jawab</th>
+              </tr>
+            </thead>
+            <tbody>${cascRows}</tbody>
+          </table>
+        </div>
+
+        ${pageBreak}
+
+        <!-- BAB III -->
+        <div class="iku-doc-bab" style="text-align:center;font-weight:bold;font-size:13pt;margin-bottom:12pt">BAB III<br>PENUTUP</div>
+        ${fmtIkuParagraphs(d.penutup, defPenutup)}
+        ${ttdBlock}
+      </div>`;
+    }
+
+    function openPreviewIku(){
+      setPrintPageStyle('portrait');
+      const opdNama = state.currentOpd ? state.currentOpd.nama_opd : 'OPD';
+      const periode = (ikuEditState.dok && ikuEditState.dok.periode) || '2025–2029';
+      document.getElementById('previewTitle').textContent = 'DOKUMEN INDIKATOR KINERJA UTAMA (IKU) ' + periode;
+      document.getElementById('previewOpd').textContent = opdNama.toUpperCase() + ' — KABUPATEN INDRAGIRI HULU';
+      document.getElementById('previewTableWrap').innerHTML = `<div style="padding:10px 0">${renderIkuDocumentHtml(false)}</div>`;
+      showTteQrToolbar(false);
+      openModal('modalPreviewRencana');
+    }
+
+    function exportIkuDocx(){
+      const opdNama = state.currentOpd ? state.currentOpd.nama_opd : 'OPD';
+      const periode = (ikuEditState.dok && ikuEditState.dok.periode) || '2025–2029';
+      const bodyHtml = renderIkuDocumentHtml(true);
+      const docxHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset="utf-8"><title>Dokumen IKU ${escapeHtml(opdNama)} ${escapeHtml(periode)}</title>
+        <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->
+        <style>
+          @page Section1 { size: 21.0cm 29.7cm; margin: 2.5cm 2.2cm 2.5cm 2.5cm; mso-header-margin: 35.4pt; mso-footer-margin: 35.4pt; }
+          div.Section1 { page: Section1; }
+          body { font-family: Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #000; }
+          table.kinerja { width: 100%; border-collapse: collapse; margin-top: 6pt; }
+          table.kinerja th { border: 1px solid #000; background-color: #EAF1FB; padding: 5pt; text-align: center; font-weight: bold; }
+          table.kinerja td { border: 1px solid #000; padding: 4.5pt; }
+          table.ttd { width: 100%; border-collapse: collapse; font-size: 11pt; }
+          .page-break { page-break-before: always; }
+        </style></head>
+        <body><div class="Section1">${bodyHtml}</div></body></html>`;
+      const blob = new Blob(['\ufeff', docxHtml], { type: 'application/msword;charset=utf-8' });
+      const slug = opdNama.replace(/[^a-zA-Z0-9]+/g, '_');
+      const perSlug = periode.replace(/[^0-9]+/g, '-');
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Dokumen_IKU_${slug}_${perSlug}.doc`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(link.href);
+    }
+
     // ==================== MODUL PERJANJIAN KINERJA (PK) KEPALA OPD (PERMENPAN-RB 53/2014) ====================
     let pkOpdViewMode = 'semua';
     function switchPkOpdView(mode){
