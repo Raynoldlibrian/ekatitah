@@ -1349,6 +1349,34 @@
           <datalist id="dlJabatanSaran"></datalist>
           <datalist id="dlPejabatJabatan"></datalist>
         </div>
+
+        <div class="card" style="margin-bottom:18px">
+          <div class="panel-head" style="margin-bottom:8px">
+            <h2>Profil Kelembagaan OPD (Kedudukan, Tugas &amp; Fungsi)</h2>
+            <button class="btn btn-primary btn-sm" id="btnSaveInfoTupoksi" onclick="saveInfoTupoksiUi()"><i class="fa-regular fa-floppy-disk"></i> Simpan Profil Kelembagaan</button>
+          </div>
+          <div class="pj-note" style="margin-bottom:12px">
+            <i class="fa-solid fa-building-columns"></i> Data ini tersimpan di <b>Google Sheets OPD (<code>Info_OPD</code>)</b>. Otomatis masuk ke <b>Dokumen IKU (BAB I: 1.2 Landasan Hukum &amp; 1.4 Kedudukan, Tugas, dan Fungsi)</b> serta menjadi konteks resmi AI agar narasi khas dan akurat sesuai Perbup SOTK OPD Anda.
+          </div>
+          <div id="infoTupoksiAlert"></div>
+          <div class="fg" style="margin-bottom:10px">
+            <label>Dasar Hukum SOTK OPD (Perbup SOTK)</label>
+            <input type="text" id="infoPerbupSotk" maxlength="500" placeholder="Contoh: Peraturan Bupati Indragiri Hulu Nomor 29 Tahun 2023 tentang Kedudukan, Susunan Organisasi, Tugas dan Fungsi serta Tata Kerja ...">
+          </div>
+          <div class="fg" style="margin-bottom:10px">
+            <label>Kedudukan OPD</label>
+            <textarea id="infoKedudukan" rows="2" maxlength="2000" placeholder="Contoh: Merupakan unsur pelaksana urusan pemerintahan daerah yang dipimpin oleh Kepala Dinas dan berkedudukan di bawah serta bertanggung jawab kepada Bupati melalui Sekretaris Daerah."></textarea>
+          </div>
+          <div class="fg" style="margin-bottom:10px">
+            <label>Tugas Pokok OPD</label>
+            <textarea id="infoTugasPokok" rows="2" maxlength="2500" placeholder="Contoh: Membantu Bupati dalam melaksanakan urusan pemerintahan yang menjadi kewenangan daerah di bidang ..."></textarea>
+          </div>
+          <div class="fg" style="margin-bottom:4px">
+            <label>Fungsi OPD <small style="font-weight:400;color:var(--muted)">(tulis 1 baris per butir fungsi; otomatis diberi huruf a, b, c, ... di dokumen)</small></label>
+            <textarea id="infoFungsi" rows="4" maxlength="4000" placeholder="Perumusan kebijakan teknis di bidang ...&#10;Pelaksanaan kebijakan di bidang ...&#10;Pelaksanaan evaluasi dan pelaporan di bidang ...&#10;Pelaksanaan administrasi dinas sesuai lingkup tugasnya&#10;Pelaksanaan fungsi lain yang diberikan oleh Bupati terkait tugas dan fungsinya"></textarea>
+          </div>
+        </div>
+
         <div class="card" style="border-color:#F2D2CE;background:#FFFBFA;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
           <div><b style="color:var(--danger)"><i class="fa-solid fa-triangle-exclamation"></i> Zona Berbahaya — Reset Total Data OPD</b><div style="font-size:12.5px;color:var(--muted);margin-top:3px">Menghapus SEMUA data (Sasaran, Program, Kegiatan, Subkegiatan, Rencana Aksi, Pengukuran) sekaligus. Tidak bisa dibatalkan. Data pejabat di browser tidak ikut terhapus.</div></div>
           <button class="btn btn-danger btn-sm" onclick="openResetModal('total','SELURUH data OPD ini')"><i class="fa-solid fa-trash-can"></i> Reset Total</button>
@@ -1495,11 +1523,11 @@
 </div>
 </section>
 
-      <!-- Panel Indikator Kinerja Utama (IKU) — Perbup Inhu 8/2022 & PermenPAN-RB 88/2021 -->
+      <!-- Panel Indikator Kinerja Utama (IKU) — Perbup Inhu 3/2022 & PermenPAN-RB 88/2021 -->
       <section id="panel-iku" class="panel">
         <div class="card" style="margin-bottom:18px">
           <div class="panel-head">
-            <h2>Indikator Kinerja Utama (IKU) <span style="font-weight:500;font-size:13px;color:var(--muted)">— Perbup Inhu No. 8/2022 &amp; PermenPAN-RB 88/2021</span></h2>
+            <h2>Indikator Kinerja Utama (IKU) <span style="font-weight:500;font-size:13px;color:var(--muted)">— Perbup Inhu No. 3/2022 &amp; PermenPAN-RB 88/2021</span></h2>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button class="btn btn-primary btn-sm" id="btnGenIkuAll" onclick="generateIkuAiUi('all')"><i class="fa-solid fa-wand-magic-sparkles"></i> Bantu Susun AI (Manual + 3 Bab)</button>
               <button class="btn btn-line btn-sm" id="btnSaveIku" onclick="saveIkuUi()"><i class="fa-regular fa-floppy-disk"></i> Simpan IKU</button>
@@ -2012,7 +2040,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         crosscutting: r.crosscutting || [],
         iku: r.iku || [],
         ikuDok: r.ikuDok || {},
-        infoOpd: r.infoOpd || { kepala_jabatan:'', kepala_nama:'', kepala_pangkat:'', kepala_nip:'' }
+        infoOpd: r.infoOpd || { kepala_jabatan:'', kepala_nama:'', kepala_pangkat:'', kepala_nip:'', perbup_sotk:'', kedudukan_opd:'', tugas_pokok:'', fungsi_opd:'' }
       };
       state.dokumen = null;
       renderAll();
@@ -2488,6 +2516,17 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       pjSetAtasanOptions(keepManual, editId);
       pjAtasanPreview();
       renderPejabatDatalist();
+
+      // Isi form Profil Kelembagaan OPD (Kedudukan, Tugas & Fungsi) dari Info_OPD
+      const inf = (state.workspace && state.workspace.infoOpd) || {};
+      const elSotk = document.getElementById('infoPerbupSotk');
+      if(elSotk && document.activeElement !== elSotk) elSotk.value = inf.perbup_sotk || '';
+      const elKed = document.getElementById('infoKedudukan');
+      if(elKed && document.activeElement !== elKed) elKed.value = inf.kedudukan_opd || '';
+      const elTug = document.getElementById('infoTugasPokok');
+      if(elTug && document.activeElement !== elTug) elTug.value = inf.tugas_pokok || '';
+      const elFun = document.getElementById('infoFungsi');
+      if(elFun && document.activeElement !== elFun) elFun.value = inf.fungsi_opd || '';
 
       const list = pjLoad(); const sorted = pjSorted(list);
       const wrap = document.getElementById('pjTableWrap');
@@ -4445,8 +4484,32 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       'Peraturan Menteri Pendayagunaan Aparatur Negara dan Reformasi Birokrasi Nomor 89 Tahun 2021 tentang Penjenjangan Kinerja Instansi Pemerintah;',
       'Peraturan Menteri Dalam Negeri Nomor 86 Tahun 2017 tentang Tata Cara Perencanaan, Pengendalian dan Evaluasi Pembangunan Daerah;',
       'Peraturan Daerah Kabupaten Indragiri Hulu Nomor 3 Tahun 2025 tentang Rencana Pembangunan Jangka Menengah Daerah (RPJMD) Kabupaten Indragiri Hulu Tahun 2025–2029;',
-      'Peraturan Bupati Indragiri Hulu Nomor 8 Tahun 2022 tentang Indikator Kinerja Utama di Lingkungan Pemerintah Kabupaten Indragiri Hulu.'
+      'Peraturan Bupati Indragiri Hulu Nomor 3 Tahun 2022 tentang Indikator Kinerja Utama di Lingkungan Pemerintah Kabupaten Indragiri Hulu.'
     ];
+
+    async function saveInfoTupoksiUi(){
+      const alertBox = document.getElementById('infoTupoksiAlert');
+      const perbup_sotk = (document.getElementById('infoPerbupSotk')?.value || '').trim();
+      const kedudukan_opd = (document.getElementById('infoKedudukan')?.value || '').trim();
+      const tugas_pokok = (document.getElementById('infoTugasPokok')?.value || '').trim();
+      const fungsi_opd = (document.getElementById('infoFungsi')?.value || '').trim();
+      await withBtnLock('btnSaveInfoTupoksi', async () => {
+        try{
+          const r = await callApi({
+            action: 'saveInfoTupoksi',
+            id_opd: state.currentOpd.id_opd,
+            token: state.currentOpd.token,
+            perbup_sotk, kedudukan_opd, tugas_pokok, fungsi_opd
+          });
+          if(!r.success){ if(r.session_expired){ doLogout(true); return; } throw new Error(r.message); }
+          if(state.workspace) state.workspace.infoOpd = r.infoOpd || Object.assign({}, state.workspace.infoOpd, { perbup_sotk, kedudukan_opd, tugas_pokok, fungsi_opd });
+          if(alertBox) alertBox.innerHTML = '<div class="msg msg-ok" style="margin-bottom:10px"><i class="fa-solid fa-circle-check"></i> ' + escapeHtml(r.message || 'Profil Kelembagaan OPD tersimpan.') + '</div>';
+          if(typeof renderIku === 'function') renderIku(false);
+        }catch(e){
+          if(alertBox) alertBox.innerHTML = '<div class="msg msg-err" style="margin-bottom:10px"><i class="fa-solid fa-circle-exclamation"></i> Gagal menyimpan: ' + escapeHtml(e.message) + '</div>';
+        }
+      });
+    }
 
     function ensureIkuEditState(forceFromWorkspace){
       const opdId = state.currentOpd ? String(state.currentOpd.id_opd) : '';
@@ -4578,9 +4641,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
             </div>
             <div class="iku-fld" style="margin-top:12px"><label>Kata Pengantar (Kepala OPD)</label><textarea rows="4" data-iku-dok="kata_pengantar" placeholder="Klik Bantu Susun AI atau ketik Kata Pengantar...">${E(d.kata_pengantar || '')}</textarea></div>
             <div class="iku-fld" style="margin-top:12px"><label>BAB I — 1.1 Latar Belakang</label><textarea rows="5" data-iku-dok="latar_belakang" placeholder="Klik Bantu Susun AI untuk narasi latar belakang khas OPD...">${E(d.latar_belakang || '')}</textarea></div>
-            <div class="iku-fld" style="margin-top:12px"><label>BAB I — 1.2 Dasar Hukum Tambahan <small style="font-weight:400;color:var(--muted)">(UU 23/2014, Perpres 29/2014, PermenPAN-RB 88 &amp; 89/2021, Perda RPJMD No. 3/2025 &amp; Perbup IKU No. 8/2022 sudah otomatis tercantum; tambahkan Perbup SOTK dinas Anda bila perlu, 1 baris = 1 poin)</small></label><textarea rows="2" data-iku-dok="dasar_hukum_tambahan" placeholder="Contoh: Peraturan Bupati Indragiri Hulu Nomor ... Tahun ... tentang Kedudukan, Susunan Organisasi, Tugas dan Fungsi ...">${E(d.dasar_hukum_tambahan || '')}</textarea></div>
+            <div class="iku-fld" style="margin-top:12px"><label>BAB I — 1.2 Dasar Hukum Tambahan <small style="font-weight:400;color:var(--muted)">(UU 23/2014, Perpres 29/2014, PermenPAN-RB 88 &amp; 89/2021, Perda RPJMD No. 3/2025, Perbup IKU No. 3/2022 &amp; Perbup SOTK dari Pengaturan OPD sudah otomatis tercantum; tambahkan aturan sektoral lain bila perlu, 1 baris = 1 poin)</small></label><textarea rows="2" data-iku-dok="dasar_hukum_tambahan" placeholder="Contoh: Peraturan Menteri ... (opsional)">${E(d.dasar_hukum_tambahan || '')}</textarea></div>
             <div class="iku-fld" style="margin-top:12px"><label>BAB I — 1.3 Maksud dan Tujuan</label><textarea rows="4" data-iku-dok="maksud_tujuan" placeholder="Klik Bantu Susun AI atau ketik Maksud & Tujuan...">${E(d.maksud_tujuan || '')}</textarea></div>
-            <div class="iku-fld" style="margin-top:12px"><label>BAB I — 1.4 Tugas Pokok, Fungsi &amp; Struktur Organisasi</label><textarea rows="4" data-iku-dok="tupoksi" placeholder="Klik Bantu Susun AI atau ketik ringkasan Tupoksi OPD...">${E(d.tupoksi || '')}</textarea></div>
+            <div class="iku-fld" style="margin-top:12px"><label>BAB I — 1.4 Kedudukan, Tugas, dan Fungsi OPD <small style="font-weight:400;color:var(--muted)">(otomatis mengambil dari Pengaturan → Profil Kelembagaan OPD bila kolom ini dikosongkan)</small></label><textarea rows="4" data-iku-dok="tupoksi" placeholder="Kosongkan untuk otomatis memakai Kedudukan, Tugas & Fungsi dari Pengaturan OPD, atau klik Bantu Susun AI...">${E(d.tupoksi || '')}</textarea></div>
             <div class="iku-fld" style="margin-top:12px"><label>BAB III — Penutup</label><textarea rows="3" data-iku-dok="penutup" placeholder="Klik Bantu Susun AI atau ketik Penutup...">${E(d.penutup || '')}</textarea></div>
           </div>`;
         return;
@@ -4724,15 +4787,37 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       return raw.split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => `<p style="text-align:justify;margin:0 0 8pt 0;line-height:1.5">${escapeHtml(l)}</p>`).join('');
     }
 
+    function composeTupoksiFromInfo(inf, opdNama){
+      if(!inf) return '';
+      const sotk = (inf.perbup_sotk || '').trim();
+      const ked = (inf.kedudukan_opd || '').trim();
+      const tug = (inf.tugas_pokok || '').trim();
+      const funLines = String(inf.fungsi_opd || '').split(/\n+/).map(x => x.replace(/^[a-z0-9]+[\.\)]\s*/i,'').trim()).filter(Boolean);
+      if(!sotk && !ked && !tug && !funLines.length) return '';
+      const parts = [];
+      let p1 = '';
+      if(sotk) p1 += `Berdasarkan Peraturan Pemerintah Nomor 18 Tahun 2016 dan ${sotk.replace(/;+$/,'')}, `;
+      if(ked) p1 += ked.endsWith('.') ? ked : (ked + '.');
+      if(tug) p1 += (p1 ? ' ' : '') + (tug.endsWith('.') ? tug : (tug + '.'));
+      if(p1) parts.push(p1);
+      if(funLines.length){
+        const letters = 'abcdefghijklmnopqrstuvwxyz';
+        parts.push(`Dalam melaksanakan tugas tersebut, ${opdNama} menyelenggarakan fungsi:\n` + funLines.map((f, idx) => `${letters[idx % 26]}. ${f}`).join('\n'));
+      }
+      return parts.join('\n\n');
+    }
+
     function renderIkuDocumentHtml(isWord){
       captureIkuDomToState();
       const E = escapeHtml;
       const w = state.workspace || {};
+      const inf = w.infoOpd || {};
       const opdNama = state.currentOpd ? state.currentOpd.nama_opd : 'Perangkat Daerah';
       const opdUpper = opdNama.toUpperCase();
       const d = ikuEditState.dok || {};
       const periode = d.periode || '2025–2029';
       const tgl = d.tanggal_penetapan || ('Januari ' + new Date().getFullYear());
+      const tahunDoc = (String(tgl).match(/20\d{2}/) || [String(new Date().getFullYear())])[0];
       const yrs = ikuPeriodeYears(periode);
       const kep = getKepalaOpdInfo();
       const kepJab = kep.kepala_jabatan || ('Kepala ' + opdNama);
@@ -4745,198 +4830,305 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       const progs = w.program || [];
 
       const extraHukum = String(d.dasar_hukum_tambahan || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
-      const allHukum = IKU_DASAR_HUKUM_BAKU.concat(extraHukum);
+      const sotkHukum = (inf.perbup_sotk || '').trim();
+      const allHukum = IKU_DASAR_HUKUM_BAKU.slice();
+      if(sotkHukum && !allHukum.some(h => h.toLowerCase().includes(sotkHukum.toLowerCase().slice(0, 32)))) {
+        allHukum.push(sotkHukum.replace(/[;\.]+$/, '') + '.');
+      }
+      extraHukum.forEach(h => {
+        if(!allHukum.some(x => x.toLowerCase() === h.toLowerCase())) allHukum.push(h);
+      });
 
-      const tblClass = isWord ? 'kinerja' : 'doc-table';
+      const NAVY = '#1B365D';
       const pageBreak = isWord
         ? '<br clear="all" style="page-break-before:always;mso-special-character:line-break">'
-        : '<div style="margin:26px 0;border-top:2px dashed var(--line);page-break-before:always"></div>';
+        : '<div style="margin:28px 0;border-top:2px dashed var(--line);page-break-before:always"></div>';
 
-      // Tabel 2.1: Matriks Penetapan IKU
+      // Ringkasan 2.2: Sasaran Strategis OPD
+      let sasSummaryHtml = '';
+      sasList.forEach((s, sIdx) => {
+        const inds = indList.filter(i => String(i.kode_sasaran_induk) === String(s.kode));
+        sasSummaryHtml += `<p style="margin:0 0 3pt 0;line-height:1.45;text-align:justify"><b>&#8226; SASARAN STRATEGIS ${sIdx+1}:</b> &#8216;${E(s.uraian_sasaran)}&#8217;</p>`;
+        inds.forEach(ind => {
+          sasSummaryHtml += `<p style="margin:0 0 5pt 14pt;line-height:1.4;color:#222">- Indikator Sasaran: ${E(ind.indikator)} (${E(ind.satuan || '-')})</p>`;
+        });
+      });
+
+      // Tabel 2.3: Matriks Penetapan IKU (Navy Executive + Zebra)
       let matRows = '', noS = 0;
       sasList.forEach(s => {
         const inds = indList.filter(i => String(i.kode_sasaran_induk) === String(s.kode));
         if(!inds.length) return;
         noS++;
+        const bgRow = (noS % 2 === 0) ? '#F4F6F9' : '#FFFFFF';
         inds.forEach((ind, idx) => {
-          matRows += `<tr>
-            ${idx===0 ? `<td rowspan="${inds.length}" style="text-align:center;vertical-align:top;font-weight:bold">${noS}</td>` : ''}
-            ${idx===0 ? `<td rowspan="${inds.length}" style="vertical-align:top;font-weight:bold">${E(s.uraian_sasaran)}</td>` : ''}
-            <td style="vertical-align:top">${E(ind.indikator)}</td>
-            <td style="text-align:center;vertical-align:top">${E(ind.satuan || '-')}</td>
-            <td style="text-align:center;vertical-align:top">${fmtVal(ind.baseline_2024)}</td>
-            ${yrs.map(y => `<td style="text-align:center;vertical-align:top;font-weight:bold">${fmtVal(ind['target_'+y])}</td>`).join('')}
+          matRows += `<tr style="background:${bgRow}">
+            ${idx===0 ? `<td rowspan="${inds.length}" style="text-align:center;vertical-align:top;font-weight:bold;border-bottom:1px solid #D9E2EC;padding:6pt 4pt">${noS}</td>` : ''}
+            ${idx===0 ? `<td rowspan="${inds.length}" style="vertical-align:top;font-weight:bold;border-bottom:1px solid #D9E2EC;padding:6pt 5pt">${E(s.uraian_sasaran)}</td>` : ''}
+            <td style="vertical-align:top;border-bottom:1px solid #D9E2EC;padding:6pt 5pt">${E(ind.indikator)}</td>
+            <td style="text-align:center;vertical-align:top;border-bottom:1px solid #D9E2EC;padding:6pt 4pt">${E(ind.satuan || '-')}</td>
+            <td style="text-align:center;vertical-align:top;border-bottom:1px solid #D9E2EC;padding:6pt 4pt">${fmtVal(ind.baseline_2024)}</td>
+            ${yrs.map(y => `<td style="text-align:center;vertical-align:top;font-weight:bold;border-bottom:1px solid #D9E2EC;padding:6pt 3pt">${fmtVal(ind['target_'+y])}</td>`).join('')}
           </tr>`;
         });
       });
 
-      // Tabel 2.2: Kamus / Manual IKU
-      let kamusRows = '';
-      indList.forEach((ind, idx) => {
-        const m = ikuEditState.items[String(ind.kode)] || {};
-        kamusRows += `<tr>
-          <td style="text-align:center;vertical-align:top;font-weight:bold">${idx+1}</td>
-          <td style="vertical-align:top;font-weight:bold">${E(ind.indikator)}<br><small style="font-weight:normal;color:#475569">Satuan: ${E(ind.satuan||'-')} · Polaritas: ${E(m.polaritas||'Maximize')}</small></td>
-          <td style="vertical-align:top;text-align:justify">${E(m.definisi_operasional || '-')}</td>
-          <td style="vertical-align:top">${E(m.formula || '-')}</td>
-          <td style="vertical-align:top">${E(m.sumber_data || '-')}</td>
-          <td style="vertical-align:top">${E(m.penanggung_jawab || '-')}<br><small style="color:#475569">(${E(m.periode_pelaporan || 'Tahunan')})</small></td>
-        </tr>`;
-      });
-
-      // Tabel 2.3: Cascading Sasaran -> Program Pendukung
-      let cascRows = '', noC = 0;
-      sasList.forEach(s => {
+      // Tabel 2.4: Cascading Sasaran -> Program Pendukung (Navy Executive + Zebra)
+      let cascRows = '', rowC = 0;
+      sasList.forEach((s, sIdx) => {
         const myProgs = progs.filter(p => String(p.kode_sasaran_induk) === String(s.kode));
-        noC++;
+        const ikuRef = `Mendukung Sasaran ${sIdx+1}`;
         if(!myProgs.length){
-          cascRows += `<tr><td style="text-align:center">${noC}</td><td style="font-weight:bold">${E(s.uraian_sasaran)}</td><td>-</td><td>-</td></tr>`;
+          rowC++;
+          const bg = rowC % 2 === 0 ? '#F4F6F9' : '#FFFFFF';
+          cascRows += `<tr style="background:${bg}"><td style="vertical-align:top;padding:6pt 5pt;border-bottom:1px solid #D9E2EC">-</td><td style="vertical-align:top;padding:6pt 5pt;border-bottom:1px solid #D9E2EC">${E(s.uraian_sasaran)}</td><td style="vertical-align:top;padding:6pt 5pt;border-bottom:1px solid #D9E2EC">-</td><td style="text-align:center;vertical-align:top;padding:6pt 4pt;border-bottom:1px solid #D9E2EC">-</td><td style="vertical-align:top;padding:6pt 5pt;border-bottom:1px solid #D9E2EC">${E(ikuRef)}</td></tr>`;
         } else {
-          myProgs.forEach((p, pi) => {
-            cascRows += `<tr>
-              ${pi===0 ? `<td rowspan="${myProgs.length}" style="text-align:center;vertical-align:top;font-weight:bold">${noC}</td>` : ''}
-              ${pi===0 ? `<td rowspan="${myProgs.length}" style="vertical-align:top;font-weight:bold">${E(s.uraian_sasaran)}</td>` : ''}
-              <td style="vertical-align:top">${E(p.nama_program)}${p.indikator_outcome ? `<br><small style="color:#475569">Indikator: ${E(p.indikator_outcome)} (${E(p.satuan||'-')})</small>` : ''}</td>
-              <td style="vertical-align:top">${E(p.penanggung_jawab || '-')}</td>
+          myProgs.forEach(p => {
+            rowC++;
+            const bg = rowC % 2 === 0 ? '#F4F6F9' : '#FFFFFF';
+            cascRows += `<tr style="background:${bg}">
+              <td style="vertical-align:top;font-weight:bold;padding:6pt 5pt;border-bottom:1px solid #D9E2EC">${E(p.penanggung_jawab || '-')}</td>
+              <td style="vertical-align:top;padding:6pt 5pt;border-bottom:1px solid #D9E2EC">${E(p.nama_program)}</td>
+              <td style="vertical-align:top;padding:6pt 5pt;border-bottom:1px solid #D9E2EC">${E(p.indikator_outcome || '-')}</td>
+              <td style="text-align:center;vertical-align:top;padding:6pt 4pt;border-bottom:1px solid #D9E2EC">${E(p.satuan || '-')}</td>
+              <td style="vertical-align:top;padding:6pt 5pt;border-bottom:1px solid #D9E2EC">${E(ikuRef)}</td>
             </tr>`;
           });
         }
       });
 
+      // 2.5 Kamus / Manual IKU — Model Kartu 2 Kolom Eksekutif (Anti Terpotong)
+      let kamusCardsHtml = '';
+      indList.forEach((ind, idx) => {
+        const m = ikuEditState.items[String(ind.kode)] || {};
+        const polTxt = m.polaritas === 'Minimize' ? 'Minimize (Semakin rendah capaian semakin baik)'
+          : (m.polaritas === 'Target' ? 'Target Range (Terkendali sesuai rentang sasaran)' : 'Maximize (Semakin tinggi capaian semakin baik)');
+        kamusCardsHtml += `
+          <div class="iku-manual-block" style="page-break-inside:avoid;margin:10pt 0 14pt 0;">
+            <p style="margin:0 0 5pt 0;font-weight:bold;color:${NAVY};font-size:${isWord?'10.5pt':'13px'};letter-spacing:0.2pt">&#9632; ${idx+1}. ${E(String(ind.indikator || '').toUpperCase())}</p>
+            <table class="manual-card" width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;font-size:${isWord?'10pt':'12px'};border-top:1.5pt solid ${NAVY};border-bottom:1pt solid #CBD5E1;">
+              <tr>
+                <td style="width:31%;background:#EFF3F8;font-weight:bold;padding:6pt 8pt;vertical-align:top;border-bottom:1px solid #E2E8F0;color:#1E293B">Definisi Operasional</td>
+                <td style="width:69%;background:#FAFBFD;padding:6pt 9pt;vertical-align:top;text-align:justify;border-bottom:1px solid #E2E8F0">${E(m.definisi_operasional || '-')}</td>
+              </tr>
+              <tr>
+                <td style="width:31%;background:#EFF3F8;font-weight:bold;padding:6pt 8pt;vertical-align:top;border-bottom:1px solid #E2E8F0;color:#1E293B">Formula Perhitungan</td>
+                <td style="width:69%;background:#FAFBFD;padding:6pt 9pt;vertical-align:top;border-bottom:1px solid #E2E8F0">${E(m.formula || '-')}</td>
+              </tr>
+              <tr>
+                <td style="width:31%;background:#EFF3F8;font-weight:bold;padding:6pt 8pt;vertical-align:top;border-bottom:1px solid #E2E8F0;color:#1E293B">Satuan &amp; Polaritas</td>
+                <td style="width:69%;background:#FAFBFD;padding:6pt 9pt;vertical-align:top;border-bottom:1px solid #E2E8F0">${E(ind.satuan || '-')} | Polaritas: ${E(polTxt)}</td>
+              </tr>
+              <tr>
+                <td style="width:31%;background:#EFF3F8;font-weight:bold;padding:6pt 8pt;vertical-align:top;border-bottom:1px solid #E2E8F0;color:#1E293B">Sumber Data</td>
+                <td style="width:69%;background:#FAFBFD;padding:6pt 9pt;vertical-align:top;border-bottom:1px solid #E2E8F0">${E(m.sumber_data || '-')}</td>
+              </tr>
+              <tr>
+                <td style="width:31%;background:#EFF3F8;font-weight:bold;padding:6pt 8pt;vertical-align:top;border-bottom:1px solid #E2E8F0;color:#1E293B">Penanggung Jawab Data</td>
+                <td style="width:69%;background:#FAFBFD;padding:6pt 9pt;vertical-align:top;border-bottom:1px solid #E2E8F0">${E(m.penanggung_jawab || '-')}</td>
+              </tr>
+              <tr>
+                <td style="width:31%;background:#EFF3F8;font-weight:bold;padding:6pt 8pt;vertical-align:top;color:#1E293B">Periode Pengumpulan</td>
+                <td style="width:69%;background:#FAFBFD;padding:6pt 9pt;vertical-align:top">${E(m.periode_pelaporan || 'Tahunan')}</td>
+              </tr>
+            </table>
+          </div>`;
+      });
+
       const ttdBlock = isWord
-        ? `<table class="ttd" style="margin-top:26pt;border:none;"><tr><td style="width:45%;border:none">&nbsp;</td><td style="width:55%;text-align:center;border:none">Rengat, ${E(tgl)}<br>${E(kepJab).toUpperCase()}<br><br><br><br><br><b>${E(kepNama)}</b>${kepPangkat ? '<br>'+E(kepPangkat) : ''}<br>NIP. ${E(kepNip)}</td></tr></table>`
-        : `<div class="pk-doc-ttd-wrap" style="margin-top:28px"><div class="pk-doc-ttd-date"><div class="date-inner">Rengat, ${E(tgl)}<br>${E(kepJab).toUpperCase()}<br><br><br><br><b>${E(kepNama)}</b>${kepPangkat ? '<br>'+E(kepPangkat) : ''}<br>NIP. ${E(kepNip)}</div></div></div>`;
-
-      const defKp = `Puji syukur ke hadirat Tuhan Yang Maha Esa atas tersusunnya Dokumen Indikator Kinerja Utama (IKU) ${opdNama} Kabupaten Indragiri Hulu Tahun ${periode}. Dokumen ini disusun sebagai pedoman pengukuran keberhasilan pencapaian sasaran strategis dan wujud komitmen penerapan Sistem Akuntabilitas Kinerja Instansi Pemerintah (SAKIP).`;
-      const defLb = `Dalam rangka mewujudkan tata kelola pemerintahan yang bersih, akuntabel, dan berorientasi pada hasil (result-oriented government), ${opdNama} Kabupaten Indragiri Hulu menetapkan Indikator Kinerja Utama (IKU) Tahun ${periode} sebagai ukuran keberhasilan pencapaian tujuan dan sasaran strategis yang selaras dengan RPJMD Kabupaten Indragiri Hulu Tahun 2025–2029.`;
-      const defMt = `Maksud penetapan IKU ini adalah menyediakan tolok ukur kinerja utama bagi ${opdNama} Kabupaten Indragiri Hulu. Tujuannya meliputi: (1) memperoleh informasi kinerja yang penting dan diperlukan dalam penyelenggaraan manajemen kinerja secara baik; (2) menyelaraskan perencanaan, penganggaran, dan pelaporan kinerja; serta (3) memperkuat dasar penyusunan Perjanjian Kinerja, Rencana Aksi, dan LKjIP.`;
-      const defTupoksi = `${opdNama} merupakan unsur perangkat daerah di lingkungan Pemerintah Kabupaten Indragiri Hulu yang melaksanakan urusan pemerintahan sesuai tugas pokok dan fungsinya guna mendukung pencapaian visi dan misi Kabupaten Indragiri Hulu.`;
-      const defPenutup = `Dengan ditetapkannya Dokumen Indikator Kinerja Utama (IKU) ${opdNama} Kabupaten Indragiri Hulu Tahun ${periode}, diharapkan seluruh jajaran unit kerja memiliki pedoman yang jelas dalam mewujudkan target kinerja secara terukur, transparan, dan akuntabel.`;
-
-      const coverHtml = isWord
-        ? `<table class="cover-table" width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;border:3pt double #1a2e25;">
-            <tr>
-              <td style="border:3pt double #1a2e25;padding:42pt 28pt;text-align:center;vertical-align:middle;height:22.8cm;">
-                <p style="text-align:center;margin:0 0 28pt 0;"><img src="${LOGO_INHU_BASE64}" width="84" height="119" alt="Lambang Kabupaten Indragiri Hulu"></p>
-                <p style="text-align:center;font-size:17pt;font-weight:bold;letter-spacing:0.5pt;margin:0 0 12pt 0;">INDIKATOR KINERJA UTAMA (IKU)</p>
-                <p style="text-align:center;font-size:15pt;font-weight:bold;margin:0 0 10pt 0;">${E(opdUpper)}</p>
-                <p style="text-align:center;font-size:13pt;font-weight:bold;margin:0 0 16pt 0;">TAHUN ${E(periode)}</p>
-                ${d.nomor_sk ? `<p style="text-align:center;font-size:11pt;margin:0 0 24pt 0;">Nomor: ${E(d.nomor_sk)}</p>` : ''}
-                <p style="text-align:center;margin:90pt 0 0 0;font-size:12.5pt;font-weight:bold;line-height:1.6;">PEMERINTAH KABUPATEN INDRAGIRI HULU<br>PROVINSI RIAU<br>${E(tgl)}</p>
+        ? `<table class="ttd" width="100%" style="margin-top:22pt;border:none;page-break-inside:avoid;">
+            <tr style="page-break-inside:avoid;">
+              <td style="width:45%;border:none">&nbsp;</td>
+              <td style="width:55%;text-align:center;border:none;line-height:1.45">
+                Rengat, ${E(tgl)}<br>
+                <b>${E(kepJab).toUpperCase()}</b><br>
+                KABUPATEN INDRAGIRI HULU,<br><br><br><br>
+                <b><u>${E(kepNama)}</u></b>${kepPangkat ? '<br>'+E(kepPangkat) : ''}<br>
+                NIP. ${E(kepNip)}
               </td>
             </tr>
           </table>`
-        : `<div class="iku-doc-cover" style="text-align:center;">
-            <img src="${LOGO_INHU_BASE64}" width="76" height="108" style="margin:0 auto 16pt;display:block" alt="Lambang Kabupaten Indragiri Hulu">
-            <div style="font-size:16pt;font-weight:bold;letter-spacing:0.04em;margin-bottom:6pt">INDIKATOR KINERJA UTAMA (IKU)</div>
-            <div style="font-size:14pt;font-weight:bold;margin-bottom:4pt">${E(opdUpper)}</div>
-            <div style="font-size:13pt;font-weight:bold;margin-bottom:18pt">TAHUN ${E(periode)}</div>
-            ${d.nomor_sk ? `<div style="font-size:11pt;margin-bottom:24pt">Nomor: ${E(d.nomor_sk)}</div>` : '<div style="height:24pt"></div>'}
-            <div style="font-size:12pt;font-weight:bold;margin-top:42pt">PEMERINTAH KABUPATEN INDRAGIRI HULU<br>PROVINSI RIAU<br>${E(tgl)}</div>
+        : `<div class="pk-doc-ttd-wrap" style="margin-top:26px;page-break-inside:avoid"><div class="pk-doc-ttd-date"><div class="date-inner">Rengat, ${E(tgl)}<br><b>${E(kepJab).toUpperCase()}</b><br>KABUPATEN INDRAGIRI HULU,<br><br><br><br><b><u>${E(kepNama)}</u></b>${kepPangkat ? '<br>'+E(kepPangkat) : ''}<br>NIP. ${E(kepNip)}</div></div></div>`;
+
+      const defKp = `Puji dan syukur kita panjatkan ke hadirat Tuhan Yang Maha Esa, karena atas rahmat dan karunia-Nya, Dokumen Indikator Kinerja Utama (IKU) ${opdNama} Kabupaten Indragiri Hulu Tahun ${periode} dapat diselesaikan dengan baik.\n\nPenyusunan Dokumen IKU ini merupakan amanat dari Peraturan Bupati Indragiri Hulu Nomor 3 Tahun 2022 tentang Indikator Kinerja Utama di Lingkungan Pemerintah Kabupaten Indragiri Hulu, yang mengamanatkan bahwa setiap Perangkat Daerah wajib menyusun dan menetapkan IKU dengan sistematika yang baku, terukur, dan berorientasi pada hasil (result-oriented government).\n\nDokumen ini memuat penyempurnaan indikator kinerja ${opdNama} dengan menerapkan prinsip penjenjangan kinerja (cascading) sebagaimana diatur dalam PermenPAN-RB Nomor 89 Tahun 2021 dan standar evaluasi PermenPAN-RB Nomor 88 Tahun 2021 guna mendukung peningkatan nilai Akuntabilitas Kinerja Instansi Pemerintah (AKIP) Kabupaten Indragiri Hulu.\n\nKami menyampaikan apresiasi dan terima kasih kepada seluruh jajaran di lingkungan ${opdNama} Kabupaten Indragiri Hulu atas kontribusinya dalam penyusunan dokumen ini. Semoga Dokumen IKU ini menjadi pedoman operasional yang efektif dalam mewujudkan tata kelola pemerintahan yang bersih, transparan, dan akuntabel.`;
+      const defLb = `Penyelenggaraan pemerintahan yang baik (good governance) menuntut pergeseran paradigma dari manajemen berbasis masukan (input-based) menuju manajemen pemerintahan berbasis hasil (result-oriented government). Prinsip dasar 'no performance, no money' menegaskan bahwa setiap rupiah anggaran yang dialokasikan harus dapat dipertanggungjawabkan manfaat dan dampaknya bagi masyarakat.\n\nDalam kerangka Sistem Akuntabilitas Kinerja Instansi Pemerintah (SAKIP), Indikator Kinerja Utama (IKU) menghubungkan visi dan misi Kepala Daerah dalam RPJMD Kabupaten Indragiri Hulu Tahun 2025–2029 (Peraturan Daerah Nomor 3 Tahun 2025) dengan tujuan dan sasaran strategis ${opdNama} dalam Rencana Strategis (Renstra).\n\nPeraturan Bupati Indragiri Hulu Nomor 3 Tahun 2022 tentang Indikator Kinerja Utama menjadi landasan yuridis penetapan IKU dengan sistematika BAB I Pendahuluan, BAB II Indikator Kinerja Utama, dan BAB III Penutup. Penetapan IKU ${opdNama} Tahun ${periode} dilakukan untuk memastikan ukuran kinerja yang sahih, terukur, dan selaras secara vertikal.`;
+      const defMt = `Maksud ditetapkannya Dokumen IKU ${opdNama} adalah menyediakan acuan tolok ukur kinerja strategis yang baku, terukur, dan dapat diandalkan bagi pimpinan dan seluruh jajaran aparatur di lingkungan ${opdNama} Kabupaten Indragiri Hulu.\n\nTujuan penetapan IKU ini adalah:\n1. Memperoleh ukuran keberhasilan pencapaian tujuan dan sasaran strategis ${opdNama} secara obyektif dan akuntabel;\n2. Menjadi dasar dalam penyusunan Perjanjian Kinerja (PK) tahunan secara berjenjang;\n3. Menjadi instrumen pengendali keterpaduan perencanaan, penganggaran, pengukuran, dan pelaporan kinerja (LKjIP);\n4. Menjawab dan menindaklanjuti rekomendasi Laporan Hasil Evaluasi (LHE) SAKIP dengan menyediakan Definisi Operasional, Formula Ukur, dan Sumber Data yang valid;\n5. Menjadi parameter evaluasi efektivitas organisasi dan pemberian Tambahan Penghasilan Pegawai (TPP) berbasis kinerja.`;
+      const autoTupoksi = composeTupoksiFromInfo(inf, opdNama);
+      const defTupoksi = autoTupoksi || `${opdNama} merupakan unsur perangkat daerah di lingkungan Pemerintah Kabupaten Indragiri Hulu yang melaksanakan urusan pemerintahan sesuai tugas pokok dan fungsinya guna mendukung pencapaian visi dan misi Kabupaten Indragiri Hulu.`;
+      const defPenutup = `Ditetapkannya Dokumen Indikator Kinerja Utama (IKU) ${opdNama} Kabupaten Indragiri Hulu Tahun ${periode} merupakan langkah strategis dalam memperkuat akuntabilitas kinerja instansi pemerintah. Dengan IKU yang memenuhi prinsip SMART-C dan selaras dengan amanat Perbup Indragiri Hulu Nomor 3 Tahun 2022 serta regulasi SAKIP nasional, ${opdNama} memiliki tolok ukur kinerja yang jelas, sahih, dan berorientasi hasil.\n\n3.2. Komitmen Implementasi dan Pengendalian Kinerja\nKeberhasilan pencapaian IKU ini sangat bergantung pada komitmen, konsistensi, dan sinergi seluruh unit kerja di lingkungan ${opdNama}. Langkah tindak lanjut pasca-penetapan meliputi:\n1. Penandatanganan Perjanjian Kinerja (PK): Seluruh pejabat struktural dan fungsional menuangkan target kinerja ke dalam Perjanjian Kinerja tahunan yang selaras dengan cascading IKU;\n2. Pengukuran dan Pemantauan Berkala: Pemantauan capaian IKU dilakukan secara berkala (triwulanan) untuk mengidentifikasi deviasi target dan langkah percepatan;\n3. Pemanfaatan Hasil Evaluasi: Capaian IKU dijadikan rujukan utama evaluasi kinerja, penyusunan LKjIP, serta dasar penyempurnaan program kerja.\n\nSemoga Dokumen IKU ini dapat menjadi panduan yang efektif dan berdaya guna dalam mewujudkan visi pembangunan Kabupaten Indragiri Hulu.`;
+
+      // Format BAB III (pisahkan 3.1 dan 3.2 secara rapi bila tersedia)
+      const rawPenutup = (d.penutup || '').trim() || defPenutup;
+      let bab3Html = '';
+      if(/3\.2\.?\s+/.test(rawPenutup)){
+        const splitP = rawPenutup.split(/\n*(?=3\.2\.?\s+)/);
+        const p31 = splitP[0].replace(/^3\.1\.?\s*Kesimpulan\s*\n*/i, '').trim();
+        const p32Full = splitP.slice(1).join('\n\n').trim();
+        const mTitle = p32Full.match(/^3\.2\.?\s+([^\n]+)\n*([\s\S]*)$/);
+        bab3Html = `
+          <p class="iku-doc-sub" style="font-weight:bold;color:#111;margin:8pt 0 4pt 0">3.1. Kesimpulan</p>
+          ${fmtIkuParagraphs(p31, '')}
+          <p class="iku-doc-sub" style="font-weight:bold;color:#111;margin:12pt 0 4pt 0">3.2. ${E(mTitle ? mTitle[1].trim() : 'Komitmen Implementasi dan Pengendalian Kinerja')}</p>
+          ${fmtIkuParagraphs(mTitle ? mTitle[2].trim() : p32Full, '')}`;
+      } else {
+        bab3Html = `
+          <p class="iku-doc-sub" style="font-weight:bold;color:#111;margin:8pt 0 4pt 0">3.1. Kesimpulan</p>
+          ${fmtIkuParagraphs(rawPenutup, '')}`;
+      }
+
+      // COVER — Bersih Eksekutif (gaya PDF Evaluasi IKU Renstra Setda, tanpa kotak terpecah)
+      const coverHtml = isWord
+        ? `<table width="100%" cellspacing="0" cellpadding="0" style="width:100%;border:none;border-collapse:collapse;">
+            <tr>
+              <td style="border:none;padding:30pt 18pt 16pt 18pt;text-align:center;vertical-align:top;">
+                <p style="text-align:center;font-size:13pt;font-weight:bold;color:${NAVY};margin:0 0 3pt 0;letter-spacing:0.3pt">PEMERINTAH KABUPATEN INDRAGIRI HULU</p>
+                <p style="text-align:center;font-size:12.5pt;font-weight:bold;color:${NAVY};margin:0 0 14pt 0;">${E(opdUpper)}</p>
+                <p style="text-align:center;color:${NAVY};margin:0 0 22pt 0;font-size:10pt">&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;&#8213;</p>
+                <p style="text-align:center;margin:0 0 24pt 0;"><img src="${LOGO_INHU_BASE64}" width="78" height="110" alt="Lambang Kabupaten Indragiri Hulu"></p>
+                <p style="text-align:center;font-size:17pt;font-weight:bold;color:${NAVY};margin:0 0 4pt 0;letter-spacing:0.4pt">DOKUMEN INDIKATOR KINERJA UTAMA</p>
+                <p style="text-align:center;font-size:16pt;font-weight:bold;color:${NAVY};margin:0 0 10pt 0;">(IKU)</p>
+                <p style="text-align:center;font-size:12.5pt;font-weight:bold;color:#334E68;margin:0 0 4pt 0;">${E(opdUpper)} KABUPATEN INDRAGIRI HULU</p>
+                <p style="text-align:center;font-size:12pt;font-weight:bold;color:#334E68;margin:0 0 18pt 0;">TAHUN ${E(periode)}</p>
+                ${d.nomor_sk ? `<p style="text-align:center;font-size:10.5pt;color:#334155;margin:0 0 14pt 0;">Nomor: ${E(d.nomor_sk)}</p>` : ''}
+                <p style="text-align:center;font-size:10pt;font-style:italic;color:#334155;line-height:1.45;margin:10pt 20pt 0 20pt;">
+                  Disusun Berdasarkan Sistematika Amanat Peraturan Bupati Indragiri Hulu<br>
+                  Nomor 3 Tahun 2022 tentang Indikator Kinerja Utama,<br>
+                  Perda Nomor 3 Tahun 2025 tentang RPJMD 2025&#8211;2029,<br>
+                  dan Pedoman Penjenjangan Kinerja SAKIP (PermenPAN-RB No. 88 &amp; 89 Tahun 2021)
+                </p>
+                <p style="text-align:center;font-size:11pt;font-weight:bold;color:${NAVY};line-height:1.5;margin:76pt 0 0 0;">
+                  ${E(opdUpper)}<br>
+                  KABUPATEN INDRAGIRI HULU<br>
+                  RENGAT<br>
+                  ${E(tahunDoc)}
+                </p>
+              </td>
+            </tr>
+          </table>`
+        : `<div class="iku-doc-cover" style="text-align:center;border:1px solid #CBD5E1;border-top:4px solid ${NAVY};padding:40px 28px;background:#fff;border-radius:10px;font-family:Cambria,Georgia,serif">
+            <div style="font-size:15px;font-weight:700;color:${NAVY};letter-spacing:0.04em">PEMERINTAH KABUPATEN INDRAGIRI HULU</div>
+            <div style="font-size:14px;font-weight:700;color:${NAVY};margin-top:3px">${E(opdUpper)}</div>
+            <div style="width:65%;height:1px;background:${NAVY};margin:14px auto 22px;opacity:0.45"></div>
+            <img src="${LOGO_INHU_BASE64}" width="76" height="108" style="margin:0 auto 20px;display:block" alt="Lambang Kabupaten Indragiri Hulu">
+            <div style="font-size:20px;font-weight:700;color:${NAVY};letter-spacing:0.03em">DOKUMEN INDIKATOR KINERJA UTAMA<br>(IKU)</div>
+            <div style="font-size:14px;font-weight:700;color:#334E68;margin-top:8px">${E(opdUpper)} KABUPATEN INDRAGIRI HULU</div>
+            <div style="font-size:13.5px;font-weight:700;color:#334E68;margin-top:3px">TAHUN ${E(periode)}</div>
+            ${d.nomor_sk ? `<div style="font-size:12px;color:#475569;margin-top:8px">Nomor: ${E(d.nomor_sk)}</div>` : ''}
+            <div style="font-size:12px;font-style:italic;color:#475569;line-height:1.5;max-width:480px;margin:20px auto 0">
+              Disusun Berdasarkan Sistematika Amanat Peraturan Bupati Indragiri Hulu Nomor 3 Tahun 2022 tentang Indikator Kinerja Utama, Perda Nomor 3 Tahun 2025 tentang RPJMD 2025–2029, dan Pedoman Penjenjangan Kinerja SAKIP (PermenPAN-RB No. 88 &amp; 89 Tahun 2021)
+            </div>
+            <div style="font-size:13px;font-weight:700;color:${NAVY};margin-top:46px;line-height:1.6">${E(opdUpper)}<br>KABUPATEN INDRAGIRI HULU<br>RENGAT<br>${E(tahunDoc)}</div>
           </div>`;
 
-      const sec1Html = `
+      const fullDocHtml = `
         <!-- COVER -->
         ${coverHtml}
 
         ${pageBreak}
 
         <!-- KATA PENGANTAR -->
-        <p class="iku-doc-bab" style="text-align:center;font-weight:bold;font-size:13pt;margin:0 0 14pt 0">KATA PENGANTAR</p>
+        <p class="iku-doc-bab" style="text-align:center;font-weight:bold;color:${NAVY};font-size:13pt;margin:0 0 14pt 0">KATA PENGANTAR</p>
         ${fmtIkuParagraphs(d.kata_pengantar, defKp)}
         ${ttdBlock}
 
         ${pageBreak}
 
         <!-- BAB I -->
-        <p class="iku-doc-bab" style="text-align:center;font-weight:bold;font-size:13pt;margin:0 0 12pt 0">BAB I<br>PENDAHULUAN</p>
-        <p class="iku-doc-sub" style="font-weight:bold;margin:10pt 0 4pt 0">1.1 Latar Belakang</p>
+        <p class="iku-doc-bab" style="text-align:center;font-weight:bold;color:${NAVY};font-size:13pt;margin:0 0 12pt 0">BAB I<br>PENDAHULUAN</p>
+        <p class="iku-doc-sub" style="font-weight:bold;color:#111;margin:10pt 0 4pt 0">1.1. Latar Belakang</p>
         ${fmtIkuParagraphs(d.latar_belakang, defLb)}
 
-        <p class="iku-doc-sub" style="font-weight:bold;margin:12pt 0 4pt 0">1.2 Landasan Hukum</p>
-        <ol style="margin:4pt 0 10pt 18pt;padding:0;text-align:justify;line-height:1.5">
+        <p class="iku-doc-sub" style="font-weight:bold;color:#111;margin:12pt 0 4pt 0">1.2. Landasan Hukum</p>
+        <p style="text-align:justify;margin:0 0 4pt 0;line-height:1.45">Penyusunan Dokumen IKU ${E(opdNama)} Kabupaten Indragiri Hulu didasarkan pada peraturan perundang-undangan sebagai berikut:</p>
+        <ol style="margin:2pt 0 10pt 18pt;padding:0;text-align:justify;line-height:1.45">
           ${allHukum.map(h => `<li style="margin-bottom:3pt">${E(h)}</li>`).join('')}
         </ol>
 
-        <p class="iku-doc-sub" style="font-weight:bold;margin:12pt 0 4pt 0">1.3 Maksud dan Tujuan</p>
+        <p class="iku-doc-sub" style="font-weight:bold;color:#111;margin:12pt 0 4pt 0">1.3. Maksud dan Tujuan</p>
         ${fmtIkuParagraphs(d.maksud_tujuan, defMt)}
 
-        <p class="iku-doc-sub" style="font-weight:bold;margin:12pt 0 4pt 0">1.4 Tugas Pokok, Fungsi, dan Struktur Organisasi</p>
+        <p class="iku-doc-sub" style="font-weight:bold;color:#111;margin:12pt 0 4pt 0">1.4. Kedudukan, Tugas, dan Fungsi ${E(opdNama)}</p>
         ${fmtIkuParagraphs(d.tupoksi, defTupoksi)}
-      `;
 
-      const sec2Html = `
+        ${pageBreak}
+
         <!-- BAB II -->
-        <p class="iku-doc-bab" style="text-align:center;font-weight:bold;font-size:13pt;margin:0 0 12pt 0">BAB II<br>PENETAPAN INDIKATOR KINERJA UTAMA</p>
-        <p class="iku-doc-sub" style="font-weight:bold;margin:8pt 0 4pt 0">2.1 Kriteria Indikator Kinerja Utama (SMART-C)</p>
-        <p style="text-align:justify;margin:0 0 8pt 0;line-height:1.5">Penetapan Indikator Kinerja Utama ${E(opdNama)} berpedoman pada prinsip <b>SMART-C</b> (<i>Specific, Measurable, Achievable, Relevant, Time-bound,</i> dan <i>Continuously Improved</i>) sebagaimana diamanatkan dalam PermenPAN-RB Nomor 88 Tahun 2021 dan Peraturan Bupati Indragiri Hulu Nomor 8 Tahun 2022.</p>
+        <p class="iku-doc-bab" style="text-align:center;font-weight:bold;color:${NAVY};font-size:13pt;margin:0 0 12pt 0">BAB II<br>INDIKATOR KINERJA UTAMA</p>
 
-        <p class="iku-doc-sub" style="font-weight:bold;margin:12pt 0 6pt 0">2.2 Matriks Penetapan IKU ${E(opdNama)} Tahun ${E(periode)}</p>
+        <p class="iku-doc-sub" style="font-weight:bold;color:#111;margin:8pt 0 4pt 0">2.1. Konsep dan Kriteria Penetapan IKU</p>
+        <p style="text-align:justify;margin:0 0 6pt 0;line-height:1.45">Sesuai ketentuan PermenPAN-RB Nomor PER/09/M.PAN/5/2007, PermenPAN-RB Nomor 88 &amp; 89 Tahun 2021, serta Peraturan Bupati Indragiri Hulu Nomor 3 Tahun 2022, penetapan IKU harus memenuhi kriteria utama sebagai berikut:</p>
+        <ol style="margin:2pt 0 8pt 18pt;padding:0;text-align:justify;line-height:1.45">
+          <li style="margin-bottom:3pt"><b>Berorientasi Hasil (<i>Outcome Oriented</i>):</b> IKU di level Kepala Perangkat Daerah mengukur hasil strategis atau dampak (<i>outcome</i>), bukan sekadar proses kerja atau keluaran fisik (<i>output</i>);</li>
+          <li style="margin-bottom:3pt"><b>Selektif dan Utama:</b> Fokus pada indikator strategis utama guna menjaga kedalaman pengawalan kinerja Perangkat Daerah;</li>
+          <li style="margin-bottom:3pt"><b>Memenuhi Kaidah SMART-C:</b>
+            <ul style="margin:2pt 0 2pt 16pt;padding:0">
+              <li><i>Specific:</i> Spesifik dan tidak multi-tafsir;</li>
+              <li><i>Measurable:</i> Dapat dihitung dengan jelas menggunakan data yang dapat dipertanggungjawabkan;</li>
+              <li><i>Achievable:</i> Realistis dan dapat dicapai;</li>
+              <li><i>Relevant:</i> Berkorelasi langsung dengan tugas pokok dan mandat institusi;</li>
+              <li><i>Time-bound:</i> Memiliki target waktu tahunan yang tegas;</li>
+              <li><i>Continuous Improvement:</i> Target menunjukkan tren kemajuan yang terencana secara berkelanjutan;</li>
+            </ul>
+          </li>
+          <li style="margin-bottom:3pt"><b>Kausalitas Logis:</b> Terhubung secara jelas dalam pohon kinerja (<i>cascading</i>) dari level Kepala Perangkat Daerah hingga unit pelaksana di bawahnya.</li>
+        </ol>
+
+        <p class="iku-doc-sub" style="font-weight:bold;color:#111;margin:12pt 0 5pt 0">2.2. Sasaran Strategis ${E(opdNama)}</p>
+        <p style="text-align:justify;margin:0 0 6pt 0;line-height:1.45">Untuk periode ${E(periode)}, perumusan sasaran strategis dan indikator sasaran ${E(opdNama)} Kabupaten Indragiri Hulu ditetapkan sebagai berikut:</p>
+        ${sasSummaryHtml}
+
+        <p class="iku-doc-sub" style="font-weight:bold;color:#111;margin:12pt 0 5pt 0">2.3. Matriks Penetapan Indikator Kinerja Utama (IKU) ${E(opdNama)}</p>
+        <p style="text-align:justify;margin:0 0 6pt 0;line-height:1.45">Berdasarkan sasaran strategis di atas, ditetapkan Indikator Kinerja Utama (IKU) ${E(opdNama)} beserta target tahunan sebagaimana disajikan pada Tabel 2.1 berikut:</p>
         <div class="${isWord ? '' : 'doc-wrap'}">
-          <table class="${tblClass}" style="width:100%;border-collapse:collapse;font-size:${isWord?'9.5pt':'11px'}">
+          <table class="exec-tbl" width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;font-size:${isWord?'9pt':'11px'}">
             <thead>
-              <tr class="hdr">
-                <th rowspan="2" style="width:4%">No</th>
-                <th rowspan="2" style="width:22%">Sasaran Strategis</th>
-                <th rowspan="2" style="width:28%">Indikator Kinerja Utama (IKU)</th>
-                <th rowspan="2" style="width:8%">Satuan</th>
-                <th rowspan="2" style="width:8%">Baseline 2024</th>
-                <th colspan="${yrs.length}" style="width:30%">Target Kinerja</th>
+              <tr style="background:${NAVY};color:#FFFFFF">
+                <th rowspan="2" style="width:5%;background:${NAVY};color:#FFFFFF;padding:6pt 4pt;text-align:center;border:none">No</th>
+                <th rowspan="2" style="width:23%;background:${NAVY};color:#FFFFFF;padding:6pt 5pt;text-align:left;border:none">Sasaran Strategis</th>
+                <th rowspan="2" style="width:28%;background:${NAVY};color:#FFFFFF;padding:6pt 5pt;text-align:left;border:none">Indikator Kinerja Utama (IKU)</th>
+                <th rowspan="2" style="width:9%;background:${NAVY};color:#FFFFFF;padding:6pt 4pt;text-align:center;border:none">Satuan</th>
+                <th rowspan="2" style="width:8%;background:${NAVY};color:#FFFFFF;padding:6pt 4pt;text-align:center;border:none">Baseline 2024</th>
+                <th colspan="${yrs.length}" style="width:27%;background:${NAVY};color:#FFFFFF;padding:5pt 4pt;text-align:center;border-bottom:1px solid #334E68">Target Kinerja</th>
               </tr>
-              <tr class="hdr">${yrs.map(y => `<th>${y}</th>`).join('')}</tr>
+              <tr style="background:${NAVY};color:#FFFFFF">${yrs.map(y => `<th style="background:${NAVY};color:#FFFFFF;padding:4pt 3pt;text-align:center;border:none">${y}</th>`).join('')}</tr>
             </thead>
             <tbody>${matRows}</tbody>
           </table>
         </div>
 
-        <p class="iku-doc-sub" style="font-weight:bold;margin:14pt 0 6pt 0">2.3 Kamus / Manual Indikator Kinerja Utama</p>
+        <p class="iku-doc-sub" style="font-weight:bold;color:#111;margin:14pt 0 5pt 0">2.4. Penjenjangan Kinerja (Cascading) ke Tingkat Program dan Unit Pengampu</p>
+        <p style="text-align:justify;margin:0 0 6pt 0;line-height:1.45">Guna memastikan pencapaian IKU ${E(opdNama)} terdistribusi secara operasional ke seluruh unit kerja di bawahnya, dilakukan penjenjangan kinerja (<i>cascading</i>) ke tingkat Program sebagaimana tercantum pada Tabel 2.2 berikut:</p>
         <div class="${isWord ? '' : 'doc-wrap'}">
-          <table class="${tblClass}" style="width:100%;border-collapse:collapse;font-size:${isWord?'9pt':'11px'}">
+          <table class="exec-tbl" width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;font-size:${isWord?'9pt':'11px'}">
             <thead>
-              <tr class="hdr">
-                <th style="width:4%">No</th>
-                <th style="width:18%">Indikator Kinerja Utama</th>
-                <th style="width:28%">Definisi Operasional / Penjelasan</th>
-                <th style="width:22%">Formula / Rumus Perhitungan</th>
-                <th style="width:14%">Sumber Data</th>
-                <th style="width:14%">Penanggung Jawab</th>
-              </tr>
-            </thead>
-            <tbody>${kamusRows}</tbody>
-          </table>
-        </div>
-
-        <p class="iku-doc-sub" style="font-weight:bold;margin:14pt 0 6pt 0">2.4 Keterkaitan Sasaran Strategis dengan Program Pendukung (Cascading)</p>
-        <div class="${isWord ? '' : 'doc-wrap'}">
-          <table class="${tblClass}" style="width:100%;border-collapse:collapse;font-size:${isWord?'9.5pt':'11px'}">
-            <thead>
-              <tr class="hdr">
-                <th style="width:5%">No</th>
-                <th style="width:28%">Sasaran Strategis</th>
-                <th style="width:47%">Program Pendukung &amp; Indikator Outcome</th>
-                <th style="width:20%">Penanggung Jawab</th>
+              <tr style="background:${NAVY};color:#FFFFFF">
+                <th style="width:20%;background:${NAVY};color:#FFFFFF;padding:6pt 5pt;text-align:left;border:none">Unit / Penanggung Jawab</th>
+                <th style="width:28%;background:${NAVY};color:#FFFFFF;padding:6pt 5pt;text-align:left;border:none">Program Pendukung</th>
+                <th style="width:28%;background:${NAVY};color:#FFFFFF;padding:6pt 5pt;text-align:left;border:none">Indikator Kinerja Hasil</th>
+                <th style="width:9%;background:${NAVY};color:#FFFFFF;padding:6pt 4pt;text-align:center;border:none">Satuan</th>
+                <th style="width:15%;background:${NAVY};color:#FFFFFF;padding:6pt 5pt;text-align:left;border:none">Kaitan Sasaran</th>
               </tr>
             </thead>
             <tbody>${cascRows}</tbody>
           </table>
         </div>
-      `;
 
-      const sec3Html = `
+        <p class="iku-doc-sub" style="font-weight:bold;color:#111;margin:16pt 0 5pt 0">2.5. Kamus Indikator Kinerja Utama (Manual IKU)</p>
+        <p style="text-align:justify;margin:0 0 8pt 0;line-height:1.45">Kamus Indikator (Manual IKU) disusun untuk memberikan kejelasan metode, rumus matematis, sumber data, dan penanggung jawab pengumpulan data, sekaligus menjawab rekomendasi hasil evaluasi SAKIP terkait definisi operasional indikator.</p>
+        ${kamusCardsHtml}
+
+        ${pageBreak}
+
         <!-- BAB III -->
-        <p class="iku-doc-bab" style="text-align:center;font-weight:bold;font-size:13pt;margin:0 0 12pt 0">BAB III<br>PENUTUP</p>
-        ${fmtIkuParagraphs(d.penutup, defPenutup)}
+        <p class="iku-doc-bab" style="text-align:center;font-weight:bold;color:${NAVY};font-size:13pt;margin:0 0 12pt 0">BAB III<br>PENUTUP</p>
+        ${bab3Html}
         ${ttdBlock}
       `;
 
       if(isWord){
-        return `<div class="Section1">${sec1Html}</div>
-          <br clear="all" style="page-break-before:always;mso-break-type:section-break">
-          <div class="Section2">${sec2Html}</div>
-          <br clear="all" style="page-break-before:always;mso-break-type:section-break">
-          <div class="Section3">${sec3Html}</div>`;
+        return `<div class="Section1">${fullDocHtml}</div>`;
       }
-      return `<div class="pk-doc-sheet">${sec1Html}${pageBreak}${sec2Html}${pageBreak}${sec3Html}</div>`;
+      return `<div class="pk-doc-sheet" style="font-family:Cambria,Georgia,serif">${fullDocHtml}</div>`;
     }
 
     function openPreviewIku(){
@@ -4960,35 +5152,19 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         <style>
           @page Section1 {
             size: 21.0cm 29.7cm;
-            margin: 2.5cm 2.5cm 2.5cm 3.0cm;
-            mso-page-orientation: portrait;
-            mso-header-margin: 35.4pt;
-            mso-footer-margin: 35.4pt;
-          }
-          @page Section2 {
-            size: 29.7cm 21.0cm;
-            margin: 2.0cm 2.0cm 2.0cm 2.5cm;
-            mso-page-orientation: landscape;
-            mso-header-margin: 35.4pt;
-            mso-footer-margin: 35.4pt;
-          }
-          @page Section3 {
-            size: 21.0cm 29.7cm;
-            margin: 2.5cm 2.5cm 2.5cm 3.0cm;
+            margin: 2.5cm 2.3cm 2.5cm 2.8cm;
             mso-page-orientation: portrait;
             mso-header-margin: 35.4pt;
             mso-footer-margin: 35.4pt;
           }
           div.Section1 { page: Section1; }
-          div.Section2 { page: Section2; }
-          div.Section3 { page: Section3; }
-          body { font-family: Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #000; }
-          table.kinerja { width: 100%; border-collapse: collapse; margin-top: 6pt; table-layout: fixed; word-wrap: break-word; }
-          table.kinerja thead { display: table-header-group; }
-          table.kinerja tr { page-break-inside: avoid; }
-          table.kinerja th { border: 1px solid #000; background-color: #EAF1FB; padding: 5pt 4pt; text-align: center; font-weight: bold; }
-          table.kinerja td { border: 1px solid #000; padding: 4.5pt; }
-          table.ttd { width: 100%; border-collapse: collapse; font-size: 11pt; }
+          body { font-family: Cambria, Georgia, 'Times New Roman', serif; font-size: 11pt; line-height: 1.45; color: #1A1A1A; }
+          table.exec-tbl { width: 100%; border-collapse: collapse; margin-top: 6pt; table-layout: fixed; word-wrap: break-word; }
+          table.exec-tbl thead { display: table-header-group; }
+          table.exec-tbl tr { page-break-inside: avoid; }
+          table.manual-card { width: 100%; border-collapse: collapse; page-break-inside: avoid; }
+          table.manual-card tr { page-break-inside: avoid; }
+          table.ttd { width: 100%; border-collapse: collapse; font-size: 11pt; page-break-inside: avoid; }
         </style></head>
         <body>${bodyHtml}</body></html>`;
       const blob = new Blob(['\ufeff', docxHtml], { type: 'application/msword;charset=utf-8' });
@@ -5000,7 +5176,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      URL.revokeObjectURL(link.href);
+      URL.revokeObjectURL(link);
     }
 
     // ==================== MODUL PERJANJIAN KINERJA (PK) KEPALA OPD (PERMENPAN-RB 53/2014) ====================
