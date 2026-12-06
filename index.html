@@ -4748,7 +4748,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       const allHukum = IKU_DASAR_HUKUM_BAKU.concat(extraHukum);
 
       const tblClass = isWord ? 'kinerja' : 'doc-table';
-      const pageBreak = isWord ? '<div class="page-break"></div>' : '<div style="margin:26px 0;border-top:2px dashed var(--line)"></div>';
+      const pageBreak = isWord
+        ? '<br clear="all" style="page-break-before:always;mso-special-character:line-break">'
+        : '<div style="margin:26px 0;border-top:2px dashed var(--line);page-break-before:always"></div>';
 
       // Tabel 2.1: Matriks Penetapan IKU
       let matRows = '', noS = 0;
@@ -4802,7 +4804,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       });
 
       const ttdBlock = isWord
-        ? `<table class="ttd" style="margin-top:26pt;"><tr><td style="width:45%">&nbsp;</td><td style="width:55%;text-align:center">Rengat, ${E(tgl)}<br>${E(kepJab).toUpperCase()}<br><br><br><br><br><b>${E(kepNama)}</b>${kepPangkat ? '<br>'+E(kepPangkat) : ''}<br>NIP. ${E(kepNip)}</td></tr></table>`
+        ? `<table class="ttd" style="margin-top:26pt;border:none;"><tr><td style="width:45%;border:none">&nbsp;</td><td style="width:55%;text-align:center;border:none">Rengat, ${E(tgl)}<br>${E(kepJab).toUpperCase()}<br><br><br><br><br><b>${E(kepNama)}</b>${kepPangkat ? '<br>'+E(kepPangkat) : ''}<br>NIP. ${E(kepNip)}</td></tr></table>`
         : `<div class="pk-doc-ttd-wrap" style="margin-top:28px"><div class="pk-doc-ttd-date"><div class="date-inner">Rengat, ${E(tgl)}<br>${E(kepJab).toUpperCase()}<br><br><br><br><b>${E(kepNama)}</b>${kepPangkat ? '<br>'+E(kepPangkat) : ''}<br>NIP. ${E(kepNip)}</div></div></div>`;
 
       const defKp = `Puji syukur ke hadirat Tuhan Yang Maha Esa atas tersusunnya Dokumen Indikator Kinerja Utama (IKU) ${opdNama} Kabupaten Indragiri Hulu Tahun ${periode}. Dokumen ini disusun sebagai pedoman pengukuran keberhasilan pencapaian sasaran strategis dan wujud komitmen penerapan Sistem Akuntabilitas Kinerja Instansi Pemerintah (SAKIP).`;
@@ -4811,60 +4813,75 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       const defTupoksi = `${opdNama} merupakan unsur perangkat daerah di lingkungan Pemerintah Kabupaten Indragiri Hulu yang melaksanakan urusan pemerintahan sesuai tugas pokok dan fungsinya guna mendukung pencapaian visi dan misi Kabupaten Indragiri Hulu.`;
       const defPenutup = `Dengan ditetapkannya Dokumen Indikator Kinerja Utama (IKU) ${opdNama} Kabupaten Indragiri Hulu Tahun ${periode}, diharapkan seluruh jajaran unit kerja memiliki pedoman yang jelas dalam mewujudkan target kinerja secara terukur, transparan, dan akuntabel.`;
 
-      return `<div class="${isWord ? '' : 'pk-doc-sheet'}">
+      const coverHtml = isWord
+        ? `<table class="cover-table" width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;border:3pt double #1a2e25;">
+            <tr>
+              <td style="border:3pt double #1a2e25;padding:42pt 28pt;text-align:center;vertical-align:middle;height:22.8cm;">
+                <p style="text-align:center;margin:0 0 28pt 0;"><img src="${LOGO_INHU_BASE64}" width="84" height="119" alt="Lambang Kabupaten Indragiri Hulu"></p>
+                <p style="text-align:center;font-size:17pt;font-weight:bold;letter-spacing:0.5pt;margin:0 0 12pt 0;">INDIKATOR KINERJA UTAMA (IKU)</p>
+                <p style="text-align:center;font-size:15pt;font-weight:bold;margin:0 0 10pt 0;">${E(opdUpper)}</p>
+                <p style="text-align:center;font-size:13pt;font-weight:bold;margin:0 0 16pt 0;">TAHUN ${E(periode)}</p>
+                ${d.nomor_sk ? `<p style="text-align:center;font-size:11pt;margin:0 0 24pt 0;">Nomor: ${E(d.nomor_sk)}</p>` : ''}
+                <p style="text-align:center;margin:90pt 0 0 0;font-size:12.5pt;font-weight:bold;line-height:1.6;">PEMERINTAH KABUPATEN INDRAGIRI HULU<br>PROVINSI RIAU<br>${E(tgl)}</p>
+              </td>
+            </tr>
+          </table>`
+        : `<div class="iku-doc-cover" style="text-align:center;">
+            <img src="${LOGO_INHU_BASE64}" width="76" height="108" style="margin:0 auto 16pt;display:block" alt="Lambang Kabupaten Indragiri Hulu">
+            <div style="font-size:16pt;font-weight:bold;letter-spacing:0.04em;margin-bottom:6pt">INDIKATOR KINERJA UTAMA (IKU)</div>
+            <div style="font-size:14pt;font-weight:bold;margin-bottom:4pt">${E(opdUpper)}</div>
+            <div style="font-size:13pt;font-weight:bold;margin-bottom:18pt">TAHUN ${E(periode)}</div>
+            ${d.nomor_sk ? `<div style="font-size:11pt;margin-bottom:24pt">Nomor: ${E(d.nomor_sk)}</div>` : '<div style="height:24pt"></div>'}
+            <div style="font-size:12pt;font-weight:bold;margin-top:42pt">PEMERINTAH KABUPATEN INDRAGIRI HULU<br>PROVINSI RIAU<br>${E(tgl)}</div>
+          </div>`;
+
+      const sec1Html = `
         <!-- COVER -->
-        <div class="${isWord ? 'cover-box' : 'iku-doc-cover'}" style="text-align:center;${isWord ? 'padding:48pt 24pt;border:2pt double #000;' : ''}">
-          <img src="${LOGO_INHU_BASE64}" width="76" height="auto" style="margin:0 auto 16pt;display:block" alt="Lambang Kabupaten Indragiri Hulu">
-          <div style="font-size:16pt;font-weight:bold;letter-spacing:0.04em;margin-bottom:6pt">INDIKATOR KINERJA UTAMA (IKU)</div>
-          <div style="font-size:14pt;font-weight:bold;margin-bottom:4pt">${E(opdUpper)}</div>
-          <div style="font-size:13pt;font-weight:bold;margin-bottom:18pt">TAHUN ${E(periode)}</div>
-          ${d.nomor_sk ? `<div style="font-size:11pt;margin-bottom:24pt">Nomor: ${E(d.nomor_sk)}</div>` : '<div style="height:24pt"></div>'}
-          <div style="font-size:12pt;font-weight:bold;margin-top:42pt">PEMERINTAH KABUPATEN INDRAGIRI HULU<br>PROVINSI RIAU<br>${E(tgl)}</div>
-        </div>
+        ${coverHtml}
 
         ${pageBreak}
 
         <!-- KATA PENGANTAR -->
-        <div class="iku-doc-bab" style="text-align:center;font-weight:bold;font-size:13pt;margin-bottom:14pt">KATA PENGANTAR</div>
+        <p class="iku-doc-bab" style="text-align:center;font-weight:bold;font-size:13pt;margin:0 0 14pt 0">KATA PENGANTAR</p>
         ${fmtIkuParagraphs(d.kata_pengantar, defKp)}
         ${ttdBlock}
 
         ${pageBreak}
 
         <!-- BAB I -->
-        <div class="iku-doc-bab" style="text-align:center;font-weight:bold;font-size:13pt;margin-bottom:12pt">BAB I<br>PENDAHULUAN</div>
-        <div class="iku-doc-sub" style="font-weight:bold;margin:10pt 0 4pt">1.1 Latar Belakang</div>
+        <p class="iku-doc-bab" style="text-align:center;font-weight:bold;font-size:13pt;margin:0 0 12pt 0">BAB I<br>PENDAHULUAN</p>
+        <p class="iku-doc-sub" style="font-weight:bold;margin:10pt 0 4pt 0">1.1 Latar Belakang</p>
         ${fmtIkuParagraphs(d.latar_belakang, defLb)}
 
-        <div class="iku-doc-sub" style="font-weight:bold;margin:12pt 0 4pt">1.2 Landasan Hukum</div>
+        <p class="iku-doc-sub" style="font-weight:bold;margin:12pt 0 4pt 0">1.2 Landasan Hukum</p>
         <ol style="margin:4pt 0 10pt 18pt;padding:0;text-align:justify;line-height:1.5">
           ${allHukum.map(h => `<li style="margin-bottom:3pt">${E(h)}</li>`).join('')}
         </ol>
 
-        <div class="iku-doc-sub" style="font-weight:bold;margin:12pt 0 4pt">1.3 Maksud dan Tujuan</div>
+        <p class="iku-doc-sub" style="font-weight:bold;margin:12pt 0 4pt 0">1.3 Maksud dan Tujuan</p>
         ${fmtIkuParagraphs(d.maksud_tujuan, defMt)}
 
-        <div class="iku-doc-sub" style="font-weight:bold;margin:12pt 0 4pt">1.4 Tugas Pokok, Fungsi, dan Struktur Organisasi</div>
+        <p class="iku-doc-sub" style="font-weight:bold;margin:12pt 0 4pt 0">1.4 Tugas Pokok, Fungsi, dan Struktur Organisasi</p>
         ${fmtIkuParagraphs(d.tupoksi, defTupoksi)}
+      `;
 
-        ${pageBreak}
-
+      const sec2Html = `
         <!-- BAB II -->
-        <div class="iku-doc-bab" style="text-align:center;font-weight:bold;font-size:13pt;margin-bottom:12pt">BAB II<br>PENETAPAN INDIKATOR KINERJA UTAMA</div>
-        <div class="iku-doc-sub" style="font-weight:bold;margin:8pt 0 4pt">2.1 Kriteria Indikator Kinerja Utama (SMART-C)</div>
+        <p class="iku-doc-bab" style="text-align:center;font-weight:bold;font-size:13pt;margin:0 0 12pt 0">BAB II<br>PENETAPAN INDIKATOR KINERJA UTAMA</p>
+        <p class="iku-doc-sub" style="font-weight:bold;margin:8pt 0 4pt 0">2.1 Kriteria Indikator Kinerja Utama (SMART-C)</p>
         <p style="text-align:justify;margin:0 0 8pt 0;line-height:1.5">Penetapan Indikator Kinerja Utama ${E(opdNama)} berpedoman pada prinsip <b>SMART-C</b> (<i>Specific, Measurable, Achievable, Relevant, Time-bound,</i> dan <i>Continuously Improved</i>) sebagaimana diamanatkan dalam PermenPAN-RB Nomor 88 Tahun 2021 dan Peraturan Bupati Indragiri Hulu Nomor 8 Tahun 2022.</p>
 
-        <div class="iku-doc-sub" style="font-weight:bold;margin:12pt 0 6pt">2.2 Matriks Penetapan IKU ${E(opdNama)} Tahun ${E(periode)}</div>
+        <p class="iku-doc-sub" style="font-weight:bold;margin:12pt 0 6pt 0">2.2 Matriks Penetapan IKU ${E(opdNama)} Tahun ${E(periode)}</p>
         <div class="${isWord ? '' : 'doc-wrap'}">
           <table class="${tblClass}" style="width:100%;border-collapse:collapse;font-size:${isWord?'9.5pt':'11px'}">
             <thead>
               <tr class="hdr">
-                <th rowspan="2" style="width:32px">No</th>
-                <th rowspan="2">Sasaran Strategis</th>
-                <th rowspan="2">Indikator Kinerja Utama (IKU)</th>
-                <th rowspan="2" style="width:65px">Satuan</th>
-                <th rowspan="2" style="width:60px">Baseline 2024</th>
-                <th colspan="${yrs.length}">Target Kinerja</th>
+                <th rowspan="2" style="width:4%">No</th>
+                <th rowspan="2" style="width:22%">Sasaran Strategis</th>
+                <th rowspan="2" style="width:28%">Indikator Kinerja Utama (IKU)</th>
+                <th rowspan="2" style="width:8%">Satuan</th>
+                <th rowspan="2" style="width:8%">Baseline 2024</th>
+                <th colspan="${yrs.length}" style="width:30%">Target Kinerja</th>
               </tr>
               <tr class="hdr">${yrs.map(y => `<th>${y}</th>`).join('')}</tr>
             </thead>
@@ -4872,12 +4889,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           </table>
         </div>
 
-        <div class="iku-doc-sub" style="font-weight:bold;margin:14pt 0 6pt">2.3 Kamus / Manual Indikator Kinerja Utama</div>
+        <p class="iku-doc-sub" style="font-weight:bold;margin:14pt 0 6pt 0">2.3 Kamus / Manual Indikator Kinerja Utama</p>
         <div class="${isWord ? '' : 'doc-wrap'}">
           <table class="${tblClass}" style="width:100%;border-collapse:collapse;font-size:${isWord?'9pt':'11px'}">
             <thead>
               <tr class="hdr">
-                <th style="width:28px">No</th>
+                <th style="width:4%">No</th>
                 <th style="width:18%">Indikator Kinerja Utama</th>
                 <th style="width:28%">Definisi Operasional / Penjelasan</th>
                 <th style="width:22%">Formula / Rumus Perhitungan</th>
@@ -4889,28 +4906,37 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           </table>
         </div>
 
-        <div class="iku-doc-sub" style="font-weight:bold;margin:14pt 0 6pt">2.4 Keterkaitan Sasaran Strategis dengan Program Pendukung (Cascading)</div>
+        <p class="iku-doc-sub" style="font-weight:bold;margin:14pt 0 6pt 0">2.4 Keterkaitan Sasaran Strategis dengan Program Pendukung (Cascading)</p>
         <div class="${isWord ? '' : 'doc-wrap'}">
           <table class="${tblClass}" style="width:100%;border-collapse:collapse;font-size:${isWord?'9.5pt':'11px'}">
             <thead>
               <tr class="hdr">
-                <th style="width:32px">No</th>
-                <th style="width:30%">Sasaran Strategis</th>
-                <th>Program Pendukung &amp; Indikator Outcome</th>
+                <th style="width:5%">No</th>
+                <th style="width:28%">Sasaran Strategis</th>
+                <th style="width:47%">Program Pendukung &amp; Indikator Outcome</th>
                 <th style="width:20%">Penanggung Jawab</th>
               </tr>
             </thead>
             <tbody>${cascRows}</tbody>
           </table>
         </div>
+      `;
 
-        ${pageBreak}
-
+      const sec3Html = `
         <!-- BAB III -->
-        <div class="iku-doc-bab" style="text-align:center;font-weight:bold;font-size:13pt;margin-bottom:12pt">BAB III<br>PENUTUP</div>
+        <p class="iku-doc-bab" style="text-align:center;font-weight:bold;font-size:13pt;margin:0 0 12pt 0">BAB III<br>PENUTUP</p>
         ${fmtIkuParagraphs(d.penutup, defPenutup)}
         ${ttdBlock}
-      </div>`;
+      `;
+
+      if(isWord){
+        return `<div class="Section1">${sec1Html}</div>
+          <br clear="all" style="page-break-before:always;mso-break-type:section-break">
+          <div class="Section2">${sec2Html}</div>
+          <br clear="all" style="page-break-before:always;mso-break-type:section-break">
+          <div class="Section3">${sec3Html}</div>`;
+      }
+      return `<div class="pk-doc-sheet">${sec1Html}${pageBreak}${sec2Html}${pageBreak}${sec3Html}</div>`;
     }
 
     function openPreviewIku(){
@@ -4932,16 +4958,39 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         <head><meta charset="utf-8"><title>Dokumen IKU ${escapeHtml(opdNama)} ${escapeHtml(periode)}</title>
         <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->
         <style>
-          @page Section1 { size: 21.0cm 29.7cm; margin: 2.5cm 2.2cm 2.5cm 2.5cm; mso-header-margin: 35.4pt; mso-footer-margin: 35.4pt; }
+          @page Section1 {
+            size: 21.0cm 29.7cm;
+            margin: 2.5cm 2.5cm 2.5cm 3.0cm;
+            mso-page-orientation: portrait;
+            mso-header-margin: 35.4pt;
+            mso-footer-margin: 35.4pt;
+          }
+          @page Section2 {
+            size: 29.7cm 21.0cm;
+            margin: 2.0cm 2.0cm 2.0cm 2.5cm;
+            mso-page-orientation: landscape;
+            mso-header-margin: 35.4pt;
+            mso-footer-margin: 35.4pt;
+          }
+          @page Section3 {
+            size: 21.0cm 29.7cm;
+            margin: 2.5cm 2.5cm 2.5cm 3.0cm;
+            mso-page-orientation: portrait;
+            mso-header-margin: 35.4pt;
+            mso-footer-margin: 35.4pt;
+          }
           div.Section1 { page: Section1; }
+          div.Section2 { page: Section2; }
+          div.Section3 { page: Section3; }
           body { font-family: Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #000; }
-          table.kinerja { width: 100%; border-collapse: collapse; margin-top: 6pt; }
-          table.kinerja th { border: 1px solid #000; background-color: #EAF1FB; padding: 5pt; text-align: center; font-weight: bold; }
+          table.kinerja { width: 100%; border-collapse: collapse; margin-top: 6pt; table-layout: fixed; word-wrap: break-word; }
+          table.kinerja thead { display: table-header-group; }
+          table.kinerja tr { page-break-inside: avoid; }
+          table.kinerja th { border: 1px solid #000; background-color: #EAF1FB; padding: 5pt 4pt; text-align: center; font-weight: bold; }
           table.kinerja td { border: 1px solid #000; padding: 4.5pt; }
           table.ttd { width: 100%; border-collapse: collapse; font-size: 11pt; }
-          .page-break { page-break-before: always; }
         </style></head>
-        <body><div class="Section1">${bodyHtml}</div></body></html>`;
+        <body>${bodyHtml}</body></html>`;
       const blob = new Blob(['\ufeff', docxHtml], { type: 'application/msword;charset=utf-8' });
       const slug = opdNama.replace(/[^a-zA-Z0-9]+/g, '_');
       const perSlug = periode.replace(/[^0-9]+/g, '-');
