@@ -1658,7 +1658,7 @@
           <div class="panel-head">
             <h2>Laporan Kinerja (LKjIP) OPD <span style="font-weight:500;font-size:13px;color:var(--muted)">— PermenPAN-RB 53/2014 &amp; LKE 88/2021</span></h2>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-              <label style="font-size:12.5px;font-weight:700;color:var(--ink-soft)">Tahun:</label>
+              <label style="font-size:12.5px;font-weight:700;color:var(--ink-soft)" title="LKjIP melaporkan kinerja tahun anggaran sebelumnya (T-1)">Tahun LKjIP (T-1):</label>
               <select id="lkjipTahun" onchange="renderLkjip(true)" style="width:92px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);font-weight:700"></select>
               <button class="btn btn-primary btn-sm" id="btnSaveLkjip" onclick="saveLkjipAllUi()"><i class="fa-regular fa-floppy-disk"></i> Simpan LKjIP</button>
               <button class="btn btn-primary btn-sm" style="background:var(--navy-deep);border-color:var(--navy-deep)" onclick="exportLkjipDocx()"><i class="fa-solid fa-file-word"></i> Unduh Word (.doc)</button>
@@ -9113,8 +9113,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       const sel = document.getElementById('lkjipTahun');
       if(!sel) return '2025';
       if(!sel.options.length){
-        const curY = new Date().getFullYear();
-        const defY = (curY >= 2025 && curY <= 2029) ? String(curY) : '2025';
+        const prevY = new Date().getFullYear() - 1;
+        const defY = (prevY >= 2025 && prevY <= 2029) ? String(prevY) : (prevY > 2029 ? '2029' : '2025');
         ['2025','2026','2027','2028','2029'].forEach(y => {
           const opt = document.createElement('option');
           opt.value = y; opt.textContent = y;
