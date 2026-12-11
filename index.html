@@ -1129,6 +1129,49 @@
     .pk-input-grid,.iku-grid2,.iku-grid3{grid-template-columns:1fr}
     .pk-card{margin-left:0}
   }
+  /* Wizard 3 Langkah Rencana Aksi & Checklist Subkegiatan DPA */
+  .ra-stepper{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 16px}
+  .ra-step{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:11px;border:1.5px solid var(--line);background:#fff;cursor:pointer;text-align:left;transition:.16s;font-family:inherit}
+  .ra-step:hover{border-color:#94A3B8;background:#FAF8F5}
+  .ra-step.active{border-color:var(--terracotta);background:#FFF8F4;box-shadow:0 2px 8px rgba(200,90,50,.10)}
+  .ra-step.done{border-color:#86EFAC;background:#F0FDF4}
+  .ra-step-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12.5px;flex-shrink:0;background:#E2E8F0;color:#475569}
+  .ra-step.active .ra-step-num{background:var(--terracotta);color:#fff}
+  .ra-step.done .ra-step-num{background:#15803D;color:#fff}
+  .ra-step-txt b{display:block;font-size:12.5px;color:var(--ink)}
+  .ra-step-txt small{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+  .ra-chip-bar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:7px}
+  .ra-chip-bar .lbl{font-size:11px;color:var(--muted);font-weight:600;margin-right:2px}
+  .ra-chip{border:1px solid #CBD5E1;background:#F8FAFC;color:#334155;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;transition:.12s}
+  .ra-chip:hover{border-color:var(--terracotta);background:#FFF5F0;color:var(--terracotta)}
+  .ra-filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#F8FAFC;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:14px}
+  .ra-filter-bar input,.ra-filter-bar select{padding:6px 10px;border:1px solid #CBD5E1;border-radius:8px;font-size:12.5px;font-family:inherit;background:#fff}
+  .ra-filter-bar input{flex:1;min-width:190px}
+  .ra-filter-bar select{max-width:290px}
+  .ra-sub-chk-card{border:1.5px solid var(--line);border-radius:10px;background:#fff;margin:7px 0 7px 18px;overflow:hidden;transition:.15s}
+  .ra-sub-chk-card.checked{border-color:#93C5FD;background:#FCFDFF;box-shadow:0 1px 4px rgba(27,54,93,.06)}
+  .ra-sub-chk-head{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;cursor:pointer;user-select:none}
+  .ra-sub-chk-head input[type="checkbox"]{width:17px;height:17px;margin-top:2px;accent-color:var(--navy-deep);cursor:pointer;flex-shrink:0}
+  .ra-sub-chk-body{padding:10px 12px 12px 39px;border-top:1px dashed #DBEAFE;background:#F8FAFC}
+  .ra-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+  .ra-badge.ok{background:#DCFCE7;color:#166534}
+  .ra-badge.warn{background:#FEF3C7;color:#92400E}
+  .ra-badge.idle{background:#F1F5F9;color:#64748B}
+  .ra-inline-grid{display:grid;grid-template-columns:1.1fr repeat(4,1fr);gap:8px;margin-top:6px}
+  .ra-inline-meta{display:grid;grid-template-columns:1.2fr 1fr;gap:8px;margin-top:8px}
+  .ra-inline-fld label{display:block;font-size:11px;font-weight:700;color:var(--ink-soft);margin-bottom:3px}
+  .ra-inline-fld input{width:100%;padding:6px 8px;border:1px solid #CBD5E1;border-radius:7px;font-size:12.5px;font-family:inherit;background:#fff}
+  .ra-inline-fld input:focus{outline:none;border-color:var(--terracotta);box-shadow:0 0 0 2px rgba(200,90,50,.12)}
+  .ra-sum-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 16px}
+  .ra-sum-box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .ra-sum-box small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+  .ra-sum-box b{display:block;font-size:18px;color:var(--navy-deep);margin-top:3px}
+  .ra-draft-stamp{font-size:11.5px;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:999px;padding:3px 10px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+  @media (max-width:820px){
+    .ra-stepper,.ra-sum-grid,.ra-inline-grid,.ra-inline-meta{grid-template-columns:1fr}
+    .ra-sub-chk-card{margin-left:0}
+    .ra-sub-chk-body{padding-left:12px}
+  }
 
 </style>
 </head>
@@ -5909,21 +5952,34 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       const t = getKepalaTtd();
       await exportTreeToPng(Object.assign({ opd: state.currentOpd ? state.currentOpd.nama_opd : '-', ttdInner: t.inner, withTtd: false }, d), 'btnExportPokinPng');
     }
-    // ==================== RENCANA AKSI (v7 Optimized + Mode Kartu v30) ====================
+    // ==================== RENCANA AKSI (Wizard 3 Langkah + Checklist Subkegiatan DPA + Edit RA Induk) ====================
     function raDraftKey(tahun){
       const id = (state.currentOpd && state.currentOpd.id_opd) ? state.currentOpd.id_opd : 'default';
       return 'ekatitah_ra_draft_' + id + '_' + tahun;
+    }
+    function raNowHHMM(){
+      const d = new Date();
+      return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+    }
+    function raFmtAngInput(v){
+      const digits = String(v == null ? '' : v).replace(/[^0-9]/g, '');
+      if(!digits) return '';
+      return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     }
     function raLoadDraft(tahun){
       try{
         const raw = localStorage.getItem(raDraftKey(tahun));
         const d = raw ? JSON.parse(raw) : null;
-        if(d && typeof d === 'object') return { sas: d.sas || {}, sub: d.sub || {} };
+        if(d && typeof d === 'object') return { sas: d.sas || {}, sub: d.sub || {}, _savedAt: d._savedAt || '' };
       }catch(e){}
-      return { sas: {}, sub: {} };
+      return { sas: {}, sub: {}, _savedAt: '' };
     }
     function raSaveDraft(tahun, draft){
-      try{ localStorage.setItem(raDraftKey(tahun), JSON.stringify(draft || { sas:{}, sub:{} })); }catch(e){}
+      const obj = Object.assign({ sas:{}, sub:{} }, draft || {});
+      obj._savedAt = raNowHHMM();
+      try{ localStorage.setItem(raDraftKey(tahun), JSON.stringify(obj)); }catch(e){}
+      const st = document.getElementById('raDraftStamp');
+      if(st) st.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Draft tersimpan ' + obj._savedAt;
     }
     function raClearDraft(tahun){
       try{ localStorage.removeItem(raDraftKey(tahun)); }catch(e){}
@@ -5942,6 +5998,17 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         });
         draft.sas = nextSas;
       }
+      const inlineSubs = wrap.querySelectorAll('input[data-csub-inline]');
+      if(inlineSubs.length){
+        const nextSub = Object.assign({}, draft.sub);
+        inlineSubs.forEach(inp => {
+          const k = inp.dataset.csubInline;
+          if(!nextSub[k]) return;
+          const fld = inp.dataset.field;
+          nextSub[k][fld] = fld === 'ang' ? String(toNum(inp.value) || '') : inp.value.trim();
+        });
+        draft.sub = nextSub;
+      }
       const tbl = wrap.querySelector('.wysi-table');
       if(tbl){
         const nextSub = Object.assign({}, draft.sub);
@@ -5958,7 +6025,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
             nextSub[k] = {
               thn: o.thn || '', tw1: o.tw1 || '', tw2: o.tw2 || '', tw3: o.tw3 || '', tw4: o.tw4 || '',
               pj: (nextSub[k] && nextSub[k].pj) || (sk ? sk.penanggung_jawab || '' : ''),
-              ang: o.ang || ''
+              ang: o.ang ? String(toNum(o.ang) || '') : ''
             };
           } else {
             delete nextSub[k];
@@ -5977,8 +6044,52 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       if(createEl) renderRaCreate(tahun, createEl);
     }
 
+    function startEditRaInduk(){
+      const tahun = document.getElementById('raTahun').value;
+      const { aS, aK } = activeRaMaps(tahun);
+      const hasPengukuran = ((state.workspace.pengukuranSasaran || []).some(p => String(p.tahun) === String(tahun)) ||
+                             (state.workspace.pengukuranSubkegiatan || []).some(p => String(p.tahun) === String(tahun)));
+      if(hasPengukuran){
+        if(!confirm('Tahun ' + tahun + ' sudah memiliki data Pengukuran Kinerja.\n\nMengubah target/pagu di RA Induk akan memperbarui target acuan tanpa menghapus realisasi pengukuran yang sudah ada (kode rencana tetap dipertahankan). Lanjutkan edit RA Induk?')) return;
+      }
+      const draft = { sas: {}, sub: {} };
+      Object.keys(aS).forEach(k => {
+        const r = aS[k];
+        draft.sas[k] = {
+          tw1: r.target_TW1 != null ? String(r.target_TW1) : '',
+          tw2: r.target_TW2 != null ? String(r.target_TW2) : '',
+          tw3: r.target_TW3 != null ? String(r.target_TW3) : '',
+          tw4: r.target_TW4 != null ? String(r.target_TW4) : ''
+        };
+      });
+      Object.keys(aK).forEach(k => {
+        const r = aK[k];
+        draft.sub[k] = {
+          thn: r.target_tahunan != null ? String(r.target_tahunan) : '',
+          tw1: r.target_TW1 != null ? String(r.target_TW1) : '',
+          tw2: r.target_TW2 != null ? String(r.target_TW2) : '',
+          tw3: r.target_TW3 != null ? String(r.target_TW3) : '',
+          tw4: r.target_TW4 != null ? String(r.target_TW4) : '',
+          pj: r.penanggung_jawab || '',
+          ang: r.anggaran != null ? String(toNum(r.anggaran) || '') : ''
+        };
+      });
+      raSaveDraft(tahun, draft);
+      state.raEditMode = true;
+      state.raWizardStep = 2;
+      renderRencana(false);
+    }
+
+    function cancelEditRaInduk(){
+      const tahun = document.getElementById('raTahun').value;
+      state.raEditMode = false;
+      raClearDraft(tahun);
+      renderRencana(false);
+    }
+
     async function renderRencana(forceReload = false){
       const tahun = document.getElementById('raTahun').value;
+      if(forceReload) state.raEditMode = false;
       const tabsEl = document.getElementById('raVersionTabs');
       const docEl = document.getElementById('raDocWrap');
       const createEl = document.getElementById('raCreateWrap');
@@ -5997,9 +6108,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       const docs = state.dokumen;
       const adaDok = docs && docs.induk;
       
-      if(!adaRA && !adaDok){ 
-        renderRaCreate(tahun, createEl); 
-        return; 
+      if((!adaRA && !adaDok) || state.raEditMode){
+        renderRaCreate(tahun, createEl);
+        return;
       }
 
       const missingSubs = (state.workspace.subkegiatan || []).filter(sk => !aK[String(sk.kode)]);
@@ -6010,6 +6121,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       
       if(!tabs.some(t => t.key===state.raDocSel)) state.raDocSel = tabs.length ? tabs[0].key : 'induk';
       tabsEl.innerHTML = tabs.map(t => `<button class="vtab ${t.key===state.raDocSel?'active':''}" onclick="selectRaDoc('${t.key}')">${t.label}</button>`).join('')
+        + '<button class="btn btn-line btn-sm" onclick="startEditRaInduk()"><i class="fa-solid fa-pen-to-square"></i> Edit RA Induk</button>'
         + (tabs.length ? '<button class="btn btn-line btn-sm" onclick="openPreviewRencana()"><i class="fa-solid fa-print"></i> Cetak / PDF</button>' : '')
         + `<button class="btn btn-primary btn-sm" onclick="openRaSubModal('append')"><i class="fa-solid fa-plus"></i> Subkegiatan${missingSubs.length ? ` (${missingSubs.length} belum masuk)` : ''}</button>`
         + '<span style="align-self:center;font-size:12px;color:var(--muted)">Rencana Aksi hanya 1 (Induk). Dokumen <b>Monitoring dan Evaluasi</b> tiap TW dibuat otomatis dari halaman <b>Pengukuran Kinerja</b>.</span>';
@@ -6030,7 +6142,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         if(missingSubs.length){
           missHtml += `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:${missingSasInds.length?'12px':'0'}">
             <span style="font-size:12.5px;color:var(--ink-soft)">Masih ada <b>${missingSubs.length} Subkegiatan</b> yang belum masuk ke Rencana Aksi Induk tahun ${E(tahun)}.</span>
-            <button type="button" class="btn btn-primary btn-sm" onclick="openRaSubModal('append')"><i class="fa-solid fa-plus"></i> Subkegiatan</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn btn-line btn-sm" onclick="startEditRaInduk()"><i class="fa-solid fa-list-check"></i> Pilih Lewat Checklist</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openRaSubModal('append')"><i class="fa-solid fa-plus"></i> Subkegiatan</button>
+            </div>
           </div>`;
         }
         if(missingSasInds.length){
@@ -6055,7 +6170,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         createEl.innerHTML = missHtml;
       }
     }
-
     function selectRaDoc(key){ state.raDocSel = key; renderRencana(false); }
 
     function fmtProgIndCellHtml(p, tahun, withTargetLine = true){
@@ -6267,30 +6381,243 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     }
 
     function raEntryBarHtml(mode){
+      const th = document.getElementById('raTahun') ? document.getElementById('raTahun').value : '';
+      const draft = raLoadDraft(th);
+      const stampHtml = draft._savedAt
+        ? `<span class="ra-draft-stamp" id="raDraftStamp"><i class="fa-solid fa-cloud-arrow-up"></i> Draft tersimpan ${escapeHtml(draft._savedAt)}</span>`
+        : '<span class="ra-draft-stamp" id="raDraftStamp" style="background:#F8FAFC;color:var(--muted);border-color:var(--line)"><i class="fa-regular fa-floppy-disk"></i> Auto-save aktif</span>';
+      const editCancelBtn = state.raEditMode
+        ? '<button type="button" class="btn btn-line btn-sm" onclick="cancelEditRaInduk()"><i class="fa-solid fa-arrow-left"></i> Batal Edit</button>'
+        : '';
       return `<div class="entry-bar">
-        <div style="font-size:12.5px;color:var(--ink-soft)"><i class="fa-solid fa-layer-group" style="color:var(--terracotta)"></i> Pilih tampilan pengisian Rencana Aksi:</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          ${editCancelBtn}
+          <span style="font-size:12.5px;color:var(--ink-soft)"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--terracotta)"></i> <b>${state.raEditMode ? 'Mode Edit RA Induk ' + escapeHtml(th) : 'Penyusunan RA Induk ' + escapeHtml(th)}</b></span>
+          ${stampHtml}
+        </div>
         <div class="mode-sw">
-          <button type="button" class="${mode==='card'?'active':''}" onclick="switchRaEntryMode('card')"><i class="fa-solid fa-id-card"></i> Mode Kartu (+ Subkegiatan)</button>
+          <button type="button" class="${mode==='card'?'active':''}" onclick="switchRaEntryMode('card')"><i class="fa-solid fa-list-check"></i> Wizard 3 Langkah</button>
           <button type="button" class="${mode==='table'?'active':''}" onclick="switchRaEntryMode('table')"><i class="fa-solid fa-table"></i> Mode Tabel (WYSIWYG)</button>
         </div>
       </div>`;
     }
 
+    function raComputePattern(targetVal, pattern){
+      const raw = String(targetVal == null ? '' : targetVal).trim();
+      if(!raw || raw === '-') return null;
+      const num = pctNum(raw);
+      if(num == null){
+        if(pattern === 'tw4') return ['', '', '', raw];
+        return [raw, raw, raw, raw];
+      }
+      const fmtN = (x) => {
+        const r = Math.round(x * 100) / 100;
+        return Number.isInteger(r) ? String(r) : String(r).replace('.', ',');
+      };
+      if(pattern === 'tetap') return [fmtN(num), fmtN(num), fmtN(num), fmtN(num)];
+      if(pattern === 'tw4') return ['0', '0', '0', fmtN(num)];
+      if(pattern === 'kumulatif') return [fmtN(num * 0.25), fmtN(num * 0.50), fmtN(num * 0.75), fmtN(num)];
+      // 'rata'
+      if(Number.isInteger(num) && num >= 4){
+        const base = Math.floor(num / 4);
+        const rem = num - base * 4;
+        const arr = [base, base, base, base];
+        for(let i = 0; i < rem; i++) arr[3 - i]++;
+        return arr.map(String);
+      }
+      return [fmtN(num / 4), fmtN(num / 4), fmtN(num / 4), fmtN(num / 4)];
+    }
+
+    function raSubStatus(sd){
+      const thn = String((sd && sd.thn) || '').trim();
+      const tws = [1,2,3,4].map(q => String((sd && sd['tw'+q]) || '').trim());
+      const hasAnyTw = tws.some(v => v !== '');
+      if(!thn) return { ok: false, cls: 'warn', label: 'Target Thn belum diisi', note: '' };
+      if(!hasAnyTw) return { ok: false, cls: 'warn', label: 'TW 1–4 belum diisi', note: '' };
+      // Cek lembut kesesuaian jumlah TW vs Target Tahunan (hanya jika semua angka)
+      const tNum = pctNum(thn);
+      const twNums = tws.map(v => v === '' ? 0 : pctNum(v));
+      let note = '';
+      if(tNum != null && twNums.every(v => v != null)){
+        const sum = Math.round(twNums.reduce((a,b) => a+b, 0) * 100) / 100;
+        const allSame = twNums.every(v => Math.abs(v - tNum) < 0.01);
+        const lastEq = Math.abs(twNums[3] - tNum) < 0.01 && twNums[0] <= twNums[1] && twNums[1] <= twNums[2] && twNums[2] <= twNums[3];
+        if(Math.abs(sum - tNum) > 0.05 && !allSame && !lastEq){
+          note = `Info: Jumlah TW1–TW4 = ${sum}, Target Tahunan = ${tNum} (pastikan sesuai pola kumulatif/akumulatif).`;
+        }
+      }
+      return { ok: true, cls: 'ok', label: 'Lengkap', note };
+    }
+
+    function raSetStep(step){
+      const th = document.getElementById('raTahun').value;
+      raCaptureDomToDraft(th);
+      state.raWizardStep = Math.max(1, Math.min(3, parseInt(step, 10) || 1));
+      renderRaCreateCards(th, document.getElementById('raCreateWrap'));
+      const panel = document.getElementById('panel-rencana');
+      if(panel) panel.scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+
+    function raSetSubFilter(progKode, q){
+      const th = document.getElementById('raTahun').value;
+      raCaptureDomToDraft(th);
+      if(progKode !== undefined) state.raSubFilterProg = progKode;
+      if(q !== undefined) state.raSubSearch = q;
+      renderRaCreateCards(th, document.getElementById('raCreateWrap'));
+    }
+
+    function raApplySasPattern(kode, pattern){
+      const th = document.getElementById('raTahun').value;
+      const ind = (state.workspace.sasaran || []).find(r => r.level === 'Indikator' && String(r.kode) === String(kode));
+      if(!ind) return;
+      const vals = raComputePattern(ind['target_' + th], pattern);
+      if(!vals){ alert('Target Tahun ' + th + ' untuk indikator ini masih kosong di Renstra.'); return; }
+      const draft = raCaptureDomToDraft(th);
+      draft.sas[kode] = { tw1: vals[0], tw2: vals[1], tw3: vals[2], tw4: vals[3] };
+      raSaveDraft(th, draft);
+      renderRaCreateCards(th, document.getElementById('raCreateWrap'));
+    }
+
+    function raApplyAllSasPattern(pattern){
+      const th = document.getElementById('raTahun').value;
+      const draft = raCaptureDomToDraft(th);
+      let n = 0;
+      (state.workspace.sasaran || []).filter(r => r.level === 'Indikator').forEach(ind => {
+        const vals = raComputePattern(ind['target_' + th], pattern);
+        if(!vals) return;
+        draft.sas[ind.kode] = { tw1: vals[0], tw2: vals[1], tw3: vals[2], tw4: vals[3] };
+        n++;
+      });
+      raSaveDraft(th, draft);
+      renderRaCreateCards(th, document.getElementById('raCreateWrap'));
+      if(!n) alert('Belum ada Target Tahun ' + th + ' di Sasaran Renstra.');
+    }
+
+    function raApplySubPattern(kode, pattern){
+      const th = document.getElementById('raTahun').value;
+      const draft = raCaptureDomToDraft(th);
+      const sd = draft.sub[kode];
+      if(!sd) return;
+      const sk = (state.workspace.subkegiatan || []).find(s => String(s.kode) === String(kode));
+      const baseTgt = (sd.thn && String(sd.thn).trim()) || (sk && sk['target_' + th] != null ? String(sk['target_' + th]).trim() : '');
+      const vals = raComputePattern(baseTgt, pattern);
+      if(!vals){ alert('Isi Target Tahunan terlebih dahulu agar pola TW dapat dihitung.'); return; }
+      sd.thn = baseTgt;
+      sd.tw1 = vals[0]; sd.tw2 = vals[1]; sd.tw3 = vals[2]; sd.tw4 = vals[3];
+      raSaveDraft(th, draft);
+      renderRaCreateCards(th, document.getElementById('raCreateWrap'));
+    }
+
+    function raToggleSubCheck(kode, checked){
+      const th = document.getElementById('raTahun').value;
+      const draft = raCaptureDomToDraft(th);
+      const sk = (state.workspace.subkegiatan || []).find(s => String(s.kode) === String(kode));
+      if(checked){
+        if(!draft.sub[kode]){
+          const defThn = (sk && sk['target_' + th] != null && String(sk['target_' + th]).trim() !== '') ? String(sk['target_' + th]).trim() : '';
+          draft.sub[kode] = {
+            thn: defThn, tw1: '', tw2: '', tw3: '', tw4: '',
+            pj: (sk && sk.penanggung_jawab) || '',
+            ang: ''
+          };
+        }
+      } else {
+        delete draft.sub[kode];
+      }
+      raSaveDraft(th, draft);
+      renderRaCreateCards(th, document.getElementById('raCreateWrap'));
+    }
+
+    function raSelectAllVisibleSubs(selectAll){
+      const th = document.getElementById('raTahun').value;
+      const draft = raCaptureDomToDraft(th);
+      const w = state.workspace;
+      const fProg = state.raSubFilterProg || 'all';
+      const q = (state.raSubSearch || '').trim().toLowerCase();
+      (w.program || []).forEach(p => {
+        if(fProg !== 'all' && String(p.kode) !== String(fProg)) return;
+        (w.kegiatan || []).filter(k => String(k.kode_program_induk) === String(p.kode)).forEach(k => {
+          (w.subkegiatan || []).filter(s => String(s.kode_kegiatan_induk) === String(k.kode)).forEach(s => {
+            if(q && !(String(s.nama_subkegiatan||'').toLowerCase().includes(q) || String(s.kode||'').toLowerCase().includes(q) || String(s.penanggung_jawab||'').toLowerCase().includes(q))) return;
+            if(selectAll){
+              if(!draft.sub[s.kode]){
+                const defThn = (s['target_' + th] != null && String(s['target_' + th]).trim() !== '') ? String(s['target_' + th]).trim() : '';
+                draft.sub[s.kode] = { thn: defThn, tw1:'', tw2:'', tw3:'', tw4:'', pj: s.penanggung_jawab || '', ang:'' };
+              }
+            } else {
+              delete draft.sub[s.kode];
+            }
+          });
+        });
+      });
+      raSaveDraft(th, draft);
+      renderRaCreateCards(th, document.getElementById('raCreateWrap'));
+    }
+
+    function raOnSubInlineInput(el){
+      markDirty(el);
+      if(el.dataset.field === 'ang'){
+        const caretRight = el.value.length - (el.selectionStart || 0);
+        el.value = raFmtAngInput(el.value);
+        const pos = Math.max(0, el.value.length - caretRight);
+        try{ el.setSelectionRange(pos, pos); }catch(e){}
+      }
+      const th = document.getElementById('raTahun').value;
+      const draft = raCaptureDomToDraft(th);
+      const kode = el.dataset.csubInline;
+      const st = raSubStatus(draft.sub[kode]);
+      const bdg = document.getElementById('raSubBdg_' + kode);
+      if(bdg){
+        bdg.className = 'ra-badge ' + st.cls;
+        bdg.innerHTML = st.ok ? '<i class="fa-solid fa-check"></i> Lengkap' : '<i class="fa-solid fa-triangle-exclamation"></i> ' + escapeHtml(st.label);
+      }
+      const noteEl = document.getElementById('raSubNote_' + kode);
+      if(noteEl) noteEl.textContent = st.note || '';
+      updateRaCardSummary(th);
+    }
+
     function onRaCardSasInput(el){
       markDirty(el);
       const th = document.getElementById('raTahun').value;
-      raCaptureDomToDraft(th);
+      const draft = raCaptureDomToDraft(th);
+      const kode = el.dataset.csas;
+      const sv = draft.sas[kode] || {};
+      const ok = [1,2,3,4].some(q => String(sv['tw'+q]||'').trim() !== '');
+      const bdg = document.getElementById('raSasBdg_' + kode);
+      if(bdg){
+        bdg.className = 'ra-badge ' + (ok ? 'ok' : 'idle');
+        bdg.innerHTML = ok ? '<i class="fa-solid fa-check"></i> Terisi' : 'Belum diisi';
+      }
       updateRaCardSummary(th);
     }
 
     function updateRaCardSummary(tahun){
       const draft = raLoadDraft(tahun);
+      const w = state.workspace;
       const nSas = Object.keys(draft.sas).filter(k => [1,2,3,4].some(q => String((draft.sas[k]||{})['tw'+q]||'').trim() !== '')).length;
       const subKeys = Object.keys(draft.sub);
-      let totAng = 0;
-      subKeys.forEach(k => { totAng += toNum((draft.sub[k]||{}).ang); });
+      let totAng = 0, readySub = 0;
+      subKeys.forEach(k => {
+        totAng += toNum((draft.sub[k]||{}).ang);
+        if(raSubStatus(draft.sub[k]).ok) readySub++;
+      });
       const el = document.getElementById('raCreateInfo');
-      if(el) el.innerHTML = `<b>${nSas}</b> Indikator Sasaran terisi · <b>${subKeys.length}</b> Subkegiatan ditambahkan · Total Pagu: <b>${totAng > 0 ? fmtRp(totAng) : '-'}</b>`;
+      if(el) el.innerHTML = `<b>${nSas}</b> IKU terisi · <b>${subKeys.length}</b> Subkegiatan DPA (${readySub} lengkap) · Total Pagu: <b style="color:#065F46">${totAng > 0 ? fmtRp(totAng) : 'Rp 0'}</b>`;
+      // Update live subtotal Pagu per Kegiatan & Program di Step 2
+      (w.program || []).forEach(p => {
+        let sumP = 0;
+        (w.kegiatan || []).filter(k => String(k.kode_program_induk) === String(p.kode)).forEach(k => {
+          let sumK = 0;
+          (w.subkegiatan || []).filter(s => String(s.kode_kegiatan_induk) === String(k.kode) && draft.sub[s.kode]).forEach(s => {
+            sumK += toNum((draft.sub[s.kode]||{}).ang);
+          });
+          sumP += sumK;
+          const ek = document.getElementById('raSubPaguK_' + k.kode);
+          if(ek) ek.textContent = sumK > 0 ? fmtRp(sumK) : '-';
+        });
+        const ep = document.getElementById('raSubPaguP_' + p.kode);
+        if(ep) ep.textContent = sumP > 0 ? fmtRp(sumP) : '-';
+      });
     }
 
     function renderRaCreateCards(tahun, wrap){
@@ -6298,123 +6625,252 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       const draft = raLoadDraft(tahun);
       const w = state.workspace;
       const sasList = (w.sasaran || []).filter(r => r.level === 'Sasaran');
+      const allInds = (w.sasaran || []).filter(r => r.level === 'Indikator');
       const indBySas = {};
-      (w.sasaran || []).filter(r => r.level === 'Indikator').forEach(ind => {
+      allInds.forEach(ind => {
         const k = String(ind.kode_sasaran_induk); (indBySas[k] = indBySas[k] || []).push(ind);
       });
 
+      const step = state.raWizardStep || 1;
+      const nSasDone = allInds.filter(ind => [1,2,3,4].some(q => String((draft.sas[ind.kode]||{})['tw'+q]||'').trim() !== '')).length;
+      const allSubs = w.subkegiatan || [];
+      const addedKeys = Object.keys(draft.sub).filter(k => allSubs.some(sk => String(sk.kode) === String(k)));
+      const readySubs = addedKeys.filter(k => raSubStatus(draft.sub[k]).ok).length;
+      const totAngAll = addedKeys.reduce((acc, k) => acc + toNum((draft.sub[k]||{}).ang), 0);
+
       let html = raEntryBarHtml('card');
-      html += `<div class="msg msg-info"><i class="fa-regular fa-lightbulb"></i> <b>Mode Kartu:</b> Lengkapi target triwulan pada <b>Indikator Sasaran</b>, lalu tambahkan Subkegiatan lewat tombol <b>+ Subkegiatan</b>. Setelah lengkap, klik <b>Simpan Rencana Aksi Induk</b>.</div>`;
 
-      // Bagian 1: Sasaran & Indikator Sasaran
-      html += `<div class="entry-sec-title"><h3><i class="fa-solid fa-bullseye" style="color:var(--terracotta)"></i> 1. Target Triwulan Sasaran &amp; Indikator Sasaran</h3><span style="font-size:12px;color:var(--muted)">Target Tahunan otomatis dari Renstra</span></div>`;
-      if(!sasList.length){
-        html += `<div class="empty" style="padding:24px"><p>Belum ada Sasaran Renstra &amp; Indikator. Lengkapi dulu di menu <b>Sasaran Renstra</b>.</p></div>`;
-      } else {
-        sasList.forEach((s, idx) => {
-          const inds = indBySas[String(s.kode)] || [];
-          html += `<div class="titem t-sasaran t-head"><span class="bdg b-sasaran">${E(s.kode || (idx+1))}</span><b>${E(s.uraian_sasaran)}</b></div>`;
-          if(!inds.length){
-            html += `<div class="titem t-indikator"><div class="meta" style="color:var(--danger)">Belum ada Indikator Sasaran.</div></div>`;
-          } else {
-            inds.forEach(ind => {
-              const sv = draft.sas[ind.kode] || {};
-              html += `<div class="titem t-indikator"><div class="row"><div class="body">
-                <div><span class="bdg b-indikator">${E(ind.kode)}</span><b>${E(ind.indikator)}</b> <span style="color:var(--muted);font-size:12px">(${E(ind.satuan||'-')})</span></div>
-                <div class="meta">Target Tahun ${E(tahun)}: <b>${fmtVal(ind['target_'+tahun])}</b></div>
-                <div class="ra-tw-grid">
-                  ${[1,2,3,4].map(q => {
-                    const val = sv['tw' + q] || '';
-                    return `<div class="ra-tw-box"><label>TW ${q}</label><input type="text" data-csas="${E(ind.kode)}" data-tw="${q}" value="${E(val)}" placeholder="-" oninput="onRaCardSasInput(this)"></div>`;
-                  }).join('')}
-                </div>
-              </div></div></div>`;
-            });
-          }
-        });
-      }
-
-      // Bagian 2: Subkegiatan Rencana Aksi (+ Subkegiatan)
-      const totalAllSubs = (w.subkegiatan || []).length;
-      const addedKeys = Object.keys(draft.sub).filter(k => (w.subkegiatan || []).some(sk => String(sk.kode) === String(k)));
-      html += `<div class="entry-sec-title" style="margin-top:22px">
-        <h3><i class="fa-solid fa-diagram-project" style="color:#545C8A"></i> 2. Target Subkegiatan &amp; Anggaran (${addedKeys.length} / ${totalAllSubs})</h3>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-line btn-sm" onclick="isiRaDariTahunLalu()"><i class="fa-regular fa-copy"></i> Isi dari tahun lalu</button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="openRaSubModal('draft')"><i class="fa-solid fa-plus"></i> Subkegiatan</button>
-        </div>
+      // Mini-Stepper 3 Langkah
+      html += `<div class="ra-stepper">
+        <button type="button" class="ra-step ${step===1?'active':(nSasDone>0?'done':'')}" onclick="raSetStep(1)">
+          <span class="ra-step-num">${nSasDone>0 && step!==1 ? '✓' : '1'}</span>
+          <span class="ra-step-txt"><b>Target TW Sasaran (IKU)</b><small>${nSasDone} / ${allInds.length} indikator terisi</small></span>
+        </button>
+        <button type="button" class="ra-step ${step===2?'active':(addedKeys.length>0 && readySubs===addedKeys.length?'done':'')}" onclick="raSetStep(2)">
+          <span class="ra-step-num">${addedKeys.length>0 && readySubs===addedKeys.length && step!==2 ? '✓' : '2'}</span>
+          <span class="ra-step-txt"><b>Pilih &amp; Isi Subkegiatan DPA</b><small>${addedKeys.length} dipilih · ${readySubs} lengkap</small></span>
+        </button>
+        <button type="button" class="ra-step ${step===3?'active':''}" onclick="raSetStep(3)">
+          <span class="ra-step-num">3</span>
+          <span class="ra-step-txt"><b>Ringkasan &amp; Simpan</b><small>Pagu: ${totAngAll > 0 ? fmtRp(totAngAll) : 'Rp 0'}</small></span>
+        </button>
       </div>`;
 
-      if(!addedKeys.length){
-        html += `<div class="empty" style="padding:28px 18px;background:#FAF8F5;border:1px dashed var(--line);border-radius:12px">
-          <div class="ic"><i class="fa-solid fa-diagram-project"></i></div>
-          <p style="margin-bottom:12px">Belum ada Subkegiatan ditambahkan ke Rencana Aksi tahun <b>${E(tahun)}</b>.</p>
-          <button type="button" class="btn btn-primary btn-sm" onclick="openRaSubModal('draft')"><i class="fa-solid fa-plus"></i> Subkegiatan</button>
+      // ==================== LANGKAH 1: TARGET TW SASARAN (IKU) ====================
+      if(step === 1){
+        html += `<div class="entry-sec-title">
+          <h3><i class="fa-solid fa-bullseye" style="color:var(--terracotta)"></i> Langkah 1 — Target Triwulan Indikator Sasaran (IKU) Tahun ${E(tahun)}</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-line btn-sm" onclick="isiRaDariTahunLalu()"><i class="fa-regular fa-copy"></i> Salin Tahun Lalu</button>
+            <button type="button" class="btn btn-line btn-sm" onclick="raApplyAllSasPattern('kumulatif')" title="Isi otomatis 25%, 50%, 75%, 100% dari Target Tahunan semua IKU"><i class="fa-solid fa-bolt"></i> Semua Kumulatif</button>
+            <button type="button" class="btn btn-line btn-sm" onclick="raApplyAllSasPattern('tetap')" title="Isi otomatis sama dengan Target Tahunan tiap TW"><i class="fa-solid fa-equals"></i> Semua Tetap 4 TW</button>
+          </div>
         </div>`;
-      } else {
-        const addedSet = new Set(addedKeys.map(String));
-        // Hitung akumulasi anggaran per kegiatan dan program
-        const akKeg = {}, akProg = {};
-        (w.kegiatan || []).forEach(k => {
-          const sks = (w.subkegiatan || []).filter(s => String(s.kode_kegiatan_induk) === String(k.kode) && addedSet.has(String(s.kode)));
-          const sum = sks.reduce((acc, s) => acc + toNum((draft.sub[s.kode]||{}).ang), 0);
-          akKeg[k.kode] = sum;
-          akProg[k.kode_program_induk] = (akProg[k.kode_program_induk] || 0) + sum;
-        });
-
-        (w.program || []).forEach(p => {
-          const kegs = (w.kegiatan || []).filter(k => String(k.kode_program_induk) === String(p.kode) && (w.subkegiatan || []).some(s => String(s.kode_kegiatan_induk) === String(k.kode) && addedSet.has(String(s.kode))));
-          if(!kegs.length) return;
-          html += `<div class="titem t-program t-head">
-            <div class="row"><div class="body">
-              <span class="bdg b-program">${E(p.kode)}</span><b>${E(p.nama_program)}</b>
-              <div class="meta">PJ Program: ${E(p.penanggung_jawab || '-')} · Total Pagu Program: <b style="color:#065F46">${akProg[p.kode] ? fmtRp(akProg[p.kode]) : '-'}</b></div>
-            </div></div>
-          </div>`;
-          kegs.forEach(k => {
-            const sks = (w.subkegiatan || []).filter(s => String(s.kode_kegiatan_induk) === String(k.kode) && addedSet.has(String(s.kode)));
-            if(!sks.length) return;
-            html += `<div class="titem t-kegiatan">
-              <div class="row"><div class="body">
-                <span class="bdg b-kegiatan">${E(k.kode)}</span><b>${E(k.nama_kegiatan)}</b>
-                <div class="meta">Subtotal Pagu Kegiatan: <b style="color:#065F46">${akKeg[k.kode] ? fmtRp(akKeg[k.kode]) : '-'}</b></div>
-              </div></div>
-            </div>`;
-            sks.forEach(s => {
-              const d = draft.sub[s.kode] || {};
-              html += `<div class="titem t-sub">
-                <div class="row">
-                  <div class="body">
-                    <div><span class="bdg b-sub">${E(s.kode)}</span><b>${E(s.nama_subkegiatan)}</b></div>
-                    <div class="meta"><i class="fa-solid fa-chart-simple"></i> ${E(s.indikator_output || '-')} (${E(s.satuan_output || '-')})</div>
-                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
-                      <span class="ra-pill"><i class="fa-solid fa-user"></i> PJ: <b>${E(d.pj || s.penanggung_jawab || '-')}</b></span>
-                      <span class="ra-pill money"><i class="fa-solid fa-coins"></i> Pagu: <b>${toNum(d.ang) > 0 ? fmtRp(d.ang) : '-'}</b></span>
-                    </div>
-                    <div class="tgrid" style="grid-template-columns:repeat(5,1fr);margin-top:8px">
-                      <div class="tcell"><b>Target Thn</b>${fmtVal(d.thn)}</div>
-                      <div class="tcell"><b>TW 1</b>${fmtVal(d.tw1)}</div>
-                      <div class="tcell"><b>TW 2</b>${fmtVal(d.tw2)}</div>
-                      <div class="tcell"><b>TW 3</b>${fmtVal(d.tw3)}</div>
-                      <div class="tcell"><b>TW 4</b>${fmtVal(d.tw4)}</div>
-                    </div>
+        if(!sasList.length){
+          html += `<div class="empty" style="padding:24px"><p>Belum ada Sasaran Renstra &amp; Indikator. Lengkapi dulu di menu <b>Renstra → Sasaran Renstra</b>.</p></div>`;
+        } else {
+          sasList.forEach((s, idx) => {
+            const inds = indBySas[String(s.kode)] || [];
+            html += `<div class="titem t-sasaran t-head"><span class="bdg b-sasaran">${E(s.kode || (idx+1))}</span><b>${E(s.uraian_sasaran)}</b></div>`;
+            if(!inds.length){
+              html += `<div class="titem t-indikator"><div class="meta" style="color:var(--danger)">Belum ada Indikator Sasaran.</div></div>`;
+            } else {
+              inds.forEach(ind => {
+                const sv = draft.sas[ind.kode] || {};
+                const ok = [1,2,3,4].some(q => String(sv['tw'+q]||'').trim() !== '');
+                html += `<div class="titem t-indikator"><div class="row"><div class="body">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                    <div><span class="bdg b-indikator">${E(ind.kode)}</span><b>${E(ind.indikator)}</b> <span style="color:var(--muted);font-size:12px">(${E(ind.satuan||'-')})</span></div>
+                    <span id="raSasBdg_${E(ind.kode)}" class="ra-badge ${ok?'ok':'idle'}">${ok?'<i class="fa-solid fa-check"></i> Terisi':'Belum diisi'}</span>
                   </div>
-                  <div class="acts">
-                    <button type="button" class="btn btn-line btn-icon btn-sm" title="Edit Target Subkegiatan" onclick="openRaSubModal('edit-draft','${E(s.kode)}')"><i class="fa-solid fa-pen"></i></button>
-                    <button type="button" class="btn btn-danger btn-icon btn-sm" title="Hapus dari Daftar" onclick="removeRaSubDraft('${E(s.kode)}')"><i class="fa-solid fa-trash-can"></i></button>
+                  <div class="meta">Target Tahun ${E(tahun)} (Renstra): <b>${fmtVal(ind['target_'+tahun])}</b></div>
+                  <div class="ra-chip-bar">
+                    <span class="lbl">Isi cepat:</span>
+                    <button type="button" class="ra-chip" onclick="raApplySasPattern('${E(ind.kode)}','rata')">Bagi Rata</button>
+                    <button type="button" class="ra-chip" onclick="raApplySasPattern('${E(ind.kode)}','kumulatif')">Kumulatif (25-50-75-100%)</button>
+                    <button type="button" class="ra-chip" onclick="raApplySasPattern('${E(ind.kode)}','tetap')">Tetap 4 TW</button>
+                    <button type="button" class="ra-chip" onclick="raApplySasPattern('${E(ind.kode)}','tw4')">TW 4 Saja</button>
                   </div>
-                </div>
-              </div>`;
-            });
+                  <div class="ra-tw-grid">
+                    ${[1,2,3,4].map(q => {
+                      const val = sv['tw' + q] || '';
+                      return `<div class="ra-tw-box"><label>TW ${q}</label><input type="text" data-csas="${E(ind.kode)}" data-tw="${q}" value="${E(val)}" placeholder="-" oninput="onRaCardSasInput(this)"></div>`;
+                    }).join('')}
+                  </div>
+                </div></div></div>`;
+              });
+            }
           });
-        });
+        }
+        html += `<div class="savebar">
+          <span class="info" id="raCreateInfo"></span>
+          <button type="button" class="btn btn-primary" onclick="raSetStep(2)">Lanjut ke Langkah 2: Pilih Subkegiatan DPA <i class="fa-solid fa-arrow-right"></i></button>
+        </div>`;
       }
 
-      html += `<div class="savebar"><span class="info" id="raCreateInfo"></span><button class="btn btn-primary" id="btnSaveRaInduk" onclick="saveRaInduk()"><i class="fa-regular fa-floppy-disk"></i> Simpan Rencana Aksi Induk</button></div>`;
+      // ==================== LANGKAH 2: CHECKLIST & ISI SUBKEGIATAN DPA ====================
+      if(step === 2){
+        const fProg = state.raSubFilterProg || 'all';
+        const q = (state.raSubSearch || '').trim();
+        const qLow = q.toLowerCase();
+        html += `<div class="msg msg-info" style="margin-bottom:12px"><i class="fa-regular fa-lightbulb"></i> <b>Centang hanya Subkegiatan yang dilaksanakan / memiliki anggaran di DPA Tahun ${E(tahun)}.</b> Saat dicentang, Target Tahunan otomatis ditarik dari Renstra dan kolom isian TW &amp; Pagu langsung terbuka di bawahnya.</div>`;
+
+        html += `<div class="ra-filter-bar">
+          <input type="text" value="${E(q)}" placeholder="Cari nama subkegiatan, kode, atau penanggung jawab..." oninput="raSetSubFilter(undefined, this.value)">
+          <select onchange="raSetSubFilter(this.value, undefined)">
+            <option value="all">Semua Program (${(w.program||[]).length})</option>
+            ${(w.program||[]).map(p => `<option value="${E(p.kode)}" ${String(fProg)===String(p.kode)?'selected':''}>${E(p.kode)} — ${E(p.nama_program)}</option>`).join('')}
+          </select>
+          <button type="button" class="btn btn-line btn-sm" onclick="raSelectAllVisibleSubs(true)"><i class="fa-solid fa-check-double"></i> Pilih Semua</button>
+          <button type="button" class="btn btn-line btn-sm" onclick="raSelectAllVisibleSubs(false)"><i class="fa-regular fa-square"></i> Kosongkan</button>
+          <button type="button" class="btn btn-line btn-sm" onclick="isiRaDariTahunLalu()"><i class="fa-regular fa-copy"></i> Salin Thn Lalu</button>
+        </div>`;
+
+        if(!allSubs.length){
+          html += `<div class="empty" style="padding:28px"><p>Belum ada data Subkegiatan. Tambahkan dulu di menu <b>Renstra → Subkegiatan</b>.</p></div>`;
+        } else {
+          let shownCount = 0;
+          (w.program || []).forEach(p => {
+            if(fProg !== 'all' && String(p.kode) !== String(fProg)) return;
+            const kegs = (w.kegiatan || []).filter(k => String(k.kode_program_induk) === String(p.kode));
+            // Filter subkegiatan visible under this program
+            let progBody = '';
+            let sumP = 0, cntP = 0;
+            kegs.forEach(k => {
+              const sks = allSubs.filter(s => String(s.kode_kegiatan_induk) === String(k.kode)).filter(s => {
+                if(!qLow) return true;
+                return String(s.nama_subkegiatan||'').toLowerCase().includes(qLow) ||
+                       String(s.kode||'').toLowerCase().includes(qLow) ||
+                       String(s.penanggung_jawab||'').toLowerCase().includes(qLow);
+              });
+              if(!sks.length) return;
+              let sumK = 0;
+              let kegBody = '';
+              sks.forEach(s => {
+                shownCount++;
+                const isChk = !!draft.sub[s.kode];
+                const sd = draft.sub[s.kode] || {};
+                if(isChk){ sumK += toNum(sd.ang); cntP++; }
+                const st = isChk ? raSubStatus(sd) : { ok:false, cls:'idle', label:'Tidak dilaksanakan', note:'' };
+                kegBody += `<div class="ra-sub-chk-card ${isChk?'checked':''}">
+                  <label class="ra-sub-chk-head">
+                    <input type="checkbox" ${isChk?'checked':''} onchange="raToggleSubCheck('${E(s.kode)}', this.checked)">
+                    <div style="flex:1;min-width:0">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                        <div><span class="bdg b-sub">${E(s.kode)}</span><b style="font-size:13px">${E(s.nama_subkegiatan)}</b></div>
+                        <span id="raSubBdg_${E(s.kode)}" class="ra-badge ${st.cls}">${isChk ? (st.ok ? '<i class="fa-solid fa-check"></i> Lengkap' : '<i class="fa-solid fa-triangle-exclamation"></i> ' + E(st.label)) : 'Tidak dipilih'}</span>
+                      </div>
+                      <div class="meta" style="margin-top:2px"><i class="fa-solid fa-chart-simple"></i> ${E(s.indikator_output || '-')} (${E(s.satuan_output || '-')}) · Target Renstra ${E(tahun)}: <b>${fmtVal(s['target_'+tahun])}</b></div>
+                    </div>
+                  </label>
+                  ${isChk ? `<div class="ra-sub-chk-body">
+                    <div class="ra-chip-bar" style="margin-top:0;margin-bottom:6px">
+                      <span class="lbl">Pola TW cepat:</span>
+                      <button type="button" class="ra-chip" onclick="raApplySubPattern('${E(s.kode)}','rata')">Bagi Rata</button>
+                      <button type="button" class="ra-chip" onclick="raApplySubPattern('${E(s.kode)}','kumulatif')">Kumulatif</button>
+                      <button type="button" class="ra-chip" onclick="raApplySubPattern('${E(s.kode)}','tetap')">Tetap 4 TW</button>
+                      <button type="button" class="ra-chip" onclick="raApplySubPattern('${E(s.kode)}','tw4')">TW 4 Saja</button>
+                    </div>
+                    <div class="ra-inline-grid">
+                      <div class="ra-inline-fld"><label>Target Thn *</label><input type="text" data-csub-inline="${E(s.kode)}" data-field="thn" value="${E(sd.thn||'')}" placeholder="Target ${E(tahun)}" oninput="raOnSubInlineInput(this)"></div>
+                      ${[1,2,3,4].map(q => `<div class="ra-inline-fld"><label>TW ${q}</label><input type="text" data-csub-inline="${E(s.kode)}" data-field="tw${q}" value="${E(sd['tw'+q]||'')}" placeholder="-" oninput="raOnSubInlineInput(this)"></div>`).join('')}
+                    </div>
+                    <div class="ra-inline-meta">
+                      <div class="ra-inline-fld"><label>Penanggung Jawab</label><input type="text" list="dlPejabatJabatan" data-csub-inline="${E(s.kode)}" data-field="pj" value="${E(sd.pj || s.penanggung_jawab || '')}" placeholder="Jabatan penanggung jawab" oninput="raOnSubInlineInput(this)"></div>
+                      <div class="ra-inline-fld"><label>Pagu Anggaran DPA (Rp)</label><input type="text" inputmode="numeric" data-csub-inline="${E(s.kode)}" data-field="ang" value="${E(raFmtAngInput(sd.ang))}" placeholder="Contoh: 150.000.000" oninput="raOnSubInlineInput(this)"></div>
+                    </div>
+                    <div id="raSubNote_${E(s.kode)}" style="font-size:11.5px;color:#92400E;margin-top:5px">${E(st.note || '')}</div>
+                  </div>` : ''}
+                </div>`;
+              });
+              sumP += sumK;
+              progBody += `<div class="titem t-kegiatan" style="margin-bottom:4px">
+                <div class="row"><div class="body">
+                  <span class="bdg b-kegiatan">${E(k.kode)}</span><b>${E(k.nama_kegiatan)}</b>
+                  <div class="meta">Subtotal Pagu Kegiatan: <b id="raSubPaguK_${E(k.kode)}" style="color:#065F46">${sumK > 0 ? fmtRp(sumK) : '-'}</b></div>
+                </div></div>
+              </div>` + kegBody;
+            });
+            if(!progBody) return;
+            html += `<div class="titem t-program t-head" style="margin-top:12px">
+              <div class="row"><div class="body">
+                <span class="bdg b-program">${E(p.kode)}</span><b>${E(p.nama_program)}</b>
+                <div class="meta">PJ Program: ${E(p.penanggung_jawab || '-')} · Dipilih: <b>${cntP}</b> subkegiatan · Subtotal Pagu Program: <b id="raSubPaguP_${E(p.kode)}" style="color:#065F46">${sumP > 0 ? fmtRp(sumP) : '-'}</b></div>
+              </div></div>
+            </div>` + progBody;
+          });
+          if(!shownCount){
+            html += `<div class="empty" style="padding:24px"><p>Tidak ada Subkegiatan yang cocok dengan pencarian/filter.</p></div>`;
+          }
+        }
+
+        html += `<div class="savebar">
+          <button type="button" class="btn btn-line btn-sm" onclick="raSetStep(1)"><i class="fa-solid fa-arrow-left"></i> Langkah 1</button>
+          <span class="info" id="raCreateInfo"></span>
+          <button type="button" class="btn btn-primary" onclick="raSetStep(3)">Lanjut ke Ringkasan &amp; Simpan <i class="fa-solid fa-arrow-right"></i></button>
+        </div>`;
+      }
+
+      // ==================== LANGKAH 3: RINGKASAN & CEK TOTAL PAGU DPA ====================
+      if(step === 3){
+        const incompleteSubs = addedKeys.filter(k => !raSubStatus(draft.sub[k]).ok);
+        html += `<div class="entry-sec-title">
+          <h3><i class="fa-solid fa-clipboard-check" style="color:#15803D"></i> Langkah 3 — Ringkasan &amp; Cek Total Pagu DPA Tahun ${E(tahun)}</h3>
+          <span style="font-size:12px;color:var(--muted)">Cocokkan Total Pagu dengan DPA sebelum menyimpan</span>
+        </div>`;
+
+        html += `<div class="ra-sum-grid">
+          <div class="ra-sum-box"><small>Indikator Sasaran (IKU)</small><b>${nSasDone} / ${allInds.length}</b></div>
+          <div class="ra-sum-box"><small>Subkegiatan DPA Dipilih</small><b>${addedKeys.length} / ${allSubs.length}</b></div>
+          <div class="ra-sum-box"><small>Kelengkapan Subkegiatan</small><b style="color:${incompleteSubs.length?'#B45309':'#15803D'}">${readySubs} / ${addedKeys.length}</b></div>
+          <div class="ra-sum-box" style="border-color:#86EFAC;background:#F0FDF4"><small>Total Pagu Anggaran OPD</small><b style="color:#065F46">${totAngAll > 0 ? fmtRp(totAngAll) : 'Rp 0'}</b></div>
+        </div>`;
+
+        if(incompleteSubs.length){
+          html += `<div class="msg msg-err" style="margin-bottom:12px">
+            <i class="fa-solid fa-triangle-exclamation"></i> Masih ada <b>${incompleteSubs.length} Subkegiatan</b> yang Target Tahunan atau TW 1–4 nya belum lengkap (${incompleteSubs.slice(0,5).map(E).join(', ')}${incompleteSubs.length>5?'...':''}).
+            <button type="button" class="btn btn-line btn-sm" style="margin-left:8px" onclick="raSetStep(2)">Perbaiki di Langkah 2</button>
+          </div>`;
+        } else if(nSasDone === 0 && addedKeys.length === 0){
+          html += `<div class="msg msg-err" style="margin-bottom:12px"><i class="fa-solid fa-circle-info"></i> Belum ada Target Sasaran maupun Subkegiatan yang diisi. Silakan lengkapi di Langkah 1 atau Langkah 2.</div>`;
+        } else {
+          html += `<div class="msg msg-ok" style="margin-bottom:12px"><i class="fa-solid fa-circle-check"></i> Data sudah siap disimpan! Pastikan <b>Total Pagu Anggaran (${totAngAll > 0 ? fmtRp(totAngAll) : 'Rp 0'})</b> sudah sesuai dengan DPA Tahun ${E(tahun)} OPD Anda.</div>`;
+        }
+
+        // Tabel Rekap Subtotal Pagu per Program
+        let progRows = '';
+        (w.program || []).forEach((p, pi) => {
+          const kegIds = new Set((w.kegiatan || []).filter(k => String(k.kode_program_induk) === String(p.kode)).map(k => String(k.kode)));
+          const mySubs = addedKeys.filter(k => {
+            const sk = allSubs.find(s => String(s.kode) === String(k));
+            return sk && kegIds.has(String(sk.kode_kegiatan_induk));
+          });
+          if(!mySubs.length) return;
+          const sumP = mySubs.reduce((a, k) => a + toNum((draft.sub[k]||{}).ang), 0);
+          progRows += `<tr>
+            <td style="text-align:center">${pi+1}</td>
+            <td><b>${E(p.nama_program)}</b><br><small style="color:var(--muted)">PJ: ${E(p.penanggung_jawab || '-')}</small></td>
+            <td style="text-align:center">${mySubs.length}</td>
+            <td style="text-align:right;font-weight:700;color:#065F46">${sumP > 0 ? fmtRp(sumP) : '-'}</td>
+          </tr>`;
+        });
+        if(progRows){
+          html += `<div class="doc-wrap" style="margin-bottom:14px"><table class="doc-table">
+            <thead><tr class="hdr"><th style="width:42px">No</th><th>Program</th><th style="width:110px">Subkegiatan</th><th style="width:180px">Subtotal Pagu DPA</th></tr></thead>
+            <tbody>${progRows}<tr style="background:#F0FDF4;font-weight:800"><td colspan="2" style="text-align:right">TOTAL PAGU ANGGARAN OPD</td><td style="text-align:center">${addedKeys.length}</td><td style="text-align:right;color:#065F46">${totAngAll > 0 ? fmtRp(totAngAll) : 'Rp 0'}</td></tr></tbody>
+          </table></div>`;
+        }
+
+        html += `<div class="savebar">
+          <button type="button" class="btn btn-line btn-sm" onclick="raSetStep(2)"><i class="fa-solid fa-arrow-left"></i> Kembali ke Langkah 2</button>
+          <span class="info" id="raCreateInfo"></span>
+          <button class="btn btn-primary" id="btnSaveRaInduk" onclick="saveRaInduk()"><i class="fa-regular fa-floppy-disk"></i> ${state.raEditMode ? 'Simpan Perubahan RA Induk' : 'Simpan Rencana Aksi Induk'}</button>
+        </div>`;
+      }
+
       wrap.innerHTML = html;
       updateRaCardSummary(tahun);
     }
-
     // ---------- tabel isian RA Induk (WYSIWYG) + Router Mode ----------
     function renderRaCreate(tahun, wrap){
       if(state.raEntryMode !== 'table'){
@@ -6645,11 +7101,17 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
     async function applySaveRaIndukResponse(tahun, r){
       state.raDocSel='induk';
+      state.raEditMode = false;
       if(r.timing) console.log('Rencana Aksi - waktu di server (ms):', r.timing);
       if(r.doc_induk){
         const ws = state.workspace;
-        (r.new_sasaran||[]).forEach(o => { if(!ws.rencanaAksiSasaran.some(x => String(x.kode_rencana)===String(o.kode_rencana))) ws.rencanaAksiSasaran.push(o); });
-        (r.new_sub||[]).forEach(o => { if(!ws.rencanaAksiSubkegiatan.some(x => String(x.kode_rencana)===String(o.kode_rencana))) ws.rencanaAksiSubkegiatan.push(o); });
+        if(r.replaced){
+          ws.rencanaAksiSasaran = (ws.rencanaAksiSasaran || []).filter(x => String(x.tahun) !== String(tahun)).concat(r.new_sasaran || []);
+          ws.rencanaAksiSubkegiatan = (ws.rencanaAksiSubkegiatan || []).filter(x => String(x.tahun) !== String(tahun)).concat(r.new_sub || []);
+        } else {
+          (r.new_sasaran||[]).forEach(o => { if(!ws.rencanaAksiSasaran.some(x => String(x.kode_rencana)===String(o.kode_rencana))) ws.rencanaAksiSasaran.push(o); });
+          (r.new_sub||[]).forEach(o => { if(!ws.rencanaAksiSubkegiatan.some(x => String(x.kode_rencana)===String(o.kode_rencana))) ws.rencanaAksiSubkegiatan.push(o); });
+        }
         const lama = (state.dokumen && String(state.dokumen._tahun)===String(tahun)) ? state.dokumen : { perubahan:[], ukur:[], monev:[] };
         state.dokumen = Object.assign({}, lama, { induk: r.doc_induk, _tahun: tahun });
         renderAll();
@@ -6683,11 +7145,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       if(total===0){ alert('Isi minimal satu target TW (sasaran atau subkegiatan) dulu.'); return; }
       for(const k of keysK){
         const o=subInputs[k];
-        if(!o.thn){ alert('Subkegiatan ' + k + ': Target Tahunan wajib diisi.'); return; }
-        if(!o.tw1 && !o.tw2 && !o.tw3 && !o.tw4){ alert('Subkegiatan ' + k + ': Isi minimal satu target Triwulan (TW1–TW4).'); return; }
+        if(!o.thn){ alert('Subkegiatan ' + k + ': Target Tahunan wajib diisi.'); if(state.raEntryMode!=='table') raSetStep(2); return; }
+        if(!o.tw1 && !o.tw2 && !o.tw3 && !o.tw4){ alert('Subkegiatan ' + k + ': Isi minimal satu target Triwulan (TW1–TW4).'); if(state.raEntryMode!=='table') raSetStep(2); return; }
       }
 
       const payload = {
+        replace: !!state.raEditMode,
         sasaran: keysS.map(k => ({
           kode_indikator: k,
           t1: sasInputs[k].tw1||'', t2: sasInputs[k].tw2||'', t3: sasInputs[k].tw3||'', t4: sasInputs[k].tw4||''
@@ -6695,12 +7158,13 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         sub: keysK.map(k => {
           const o = subInputs[k];
           const sk = state.workspace.subkegiatan.find(s => s.kode===k);
+          const angClean = String(o.ang || '').trim() ? String(toNum(o.ang)) : '';
           return {
             kode_subkegiatan: k,
             target_tahunan: o.thn,
             t1: o.tw1||'', t2: o.tw2||'', t3: o.tw3||'', t4: o.tw4||'',
-            penanggung_jawab: o.pj || (sk ? sk.penanggung_jawab : ''),
-            anggaran: o.ang||''
+            penanggung_jawab: o.pj || (sk ? sk.penanggung_jawab : '') || '-',
+            anggaran: angClean
           };
         })
       };
@@ -6718,10 +7182,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           if(!r.success) throw new Error(r.message);
           raClearDraft(tahun);
           await applySaveRaIndukResponse(tahun, r);
+          if(r.message) alert(r.message);
         }catch(e){ alert('Gagal: ' + e.message); }
       });
     }
-    
     
     // ==================== HELPER MONEV & REALISASI ANGGARAN ====================
     let pkViewMode = 'tw'; // 'tw' atau 'monev'
