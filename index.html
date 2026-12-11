@@ -1296,6 +1296,7 @@
       <button data-tab="rencana" onclick="switchTab('rencana')"><span class="ic"><i class="fa-solid fa-calendar-days"></i></span>Rencana Aksi</button>
       <button data-tab="pkopd" onclick="switchTab('pkopd')"><span class="ic"><i class="fa-solid fa-file-contract"></i></span>Perjanjian Kinerja (PK)</button>
       <button data-tab="pengukuran" onclick="switchTab('pengukuran')"><span class="ic"><i class="fa-solid fa-chart-line"></i></span>Pengukuran Kinerja</button>
+      <button data-tab="lkjip" onclick="switchTab('lkjip')"><span class="ic"><i class="fa-solid fa-book-bookmark"></i></span>Laporan Kinerja (LKjIP)</button>
       <button data-tab="setting" onclick="switchTab('setting')"><span class="ic"><i class="fa-solid fa-gear"></i></span>Pengaturan</button>
     </nav>
     <div class="sidebar-foot">Bagian Organisasi<br>Setda Kabupaten Indragiri Hulu<br><br>&copy; Raynold · 2026</div>
@@ -1651,6 +1652,31 @@
         </div>
       </section>
 
+      <!-- Panel Laporan Kinerja Instansi Pemerintah (LKjIP) — Perpres 29/2014, PermenPAN-RB 53/2014 & 88/2021 -->
+      <section id="panel-lkjip" class="panel">
+        <div class="card" style="margin-bottom:18px">
+          <div class="panel-head">
+            <h2>Laporan Kinerja (LKjIP) OPD <span style="font-weight:500;font-size:13px;color:var(--muted)">— PermenPAN-RB 53/2014 &amp; LKE 88/2021</span></h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <label style="font-size:12.5px;font-weight:700;color:var(--ink-soft)">Tahun:</label>
+              <select id="lkjipTahun" onchange="renderLkjip(true)" style="width:92px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);font-weight:700"></select>
+              <button class="btn btn-primary btn-sm" id="btnSaveLkjip" onclick="saveLkjipAllUi()"><i class="fa-regular fa-floppy-disk"></i> Simpan LKjIP</button>
+              <button class="btn btn-primary btn-sm" style="background:var(--navy-deep);border-color:var(--navy-deep)" onclick="exportLkjipDocx()"><i class="fa-solid fa-file-word"></i> Unduh Word (.doc)</button>
+              <button class="btn btn-line btn-sm" onclick="openPreviewLkjip()"><i class="fa-solid fa-print"></i> Cetak / PDF</button>
+            </div>
+          </div>
+          <div class="pk-sum-card" id="lkjipSummary"></div>
+          <div class="vtab-row" id="lkjipViewTabs" style="margin-bottom:16px">
+            <button class="vtab active" data-v="profil" onclick="switchLkjipView('profil')"><i class="fa-solid fa-building"></i> 1. Profil, Isu Strategis &amp; PK</button>
+            <button class="vtab" data-v="capaian" onclick="switchLkjipView('capaian')"><i class="fa-solid fa-table-list"></i> 2. Capaian, Tren &amp; Standar Nasional</button>
+            <button class="vtab" data-v="analisis" onclick="switchLkjipView('analisis')"><i class="fa-solid fa-wand-magic-sparkles"></i> 3. Analisis 7 Poin (AI) &amp; LRA/Efisiensi</button>
+            <button class="vtab" data-v="penutup" onclick="switchLkjipView('penutup')"><i class="fa-solid fa-clipboard-check"></i> 4. Penutup, LKE 3.c &amp; Reviu 23 Butir</button>
+            <button class="vtab" data-v="preview" onclick="switchLkjipView('preview')"><i class="fa-solid fa-file-lines"></i> 5. Pratinjau Dokumen Resmi</button>
+          </div>
+          <div id="lkjipContentWrap"></div>
+        </div>
+      </section>
+
     </div>
   </div>
 </div>
@@ -1785,7 +1811,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     // ==================== KONFIG & DATA MASTER RPJMD 2025-2029 ====================
     const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzuKSLgyeGFEzeqHbuBrhiJK5tuVleGUze6QjetLkOaQIRByPe1DAZ2sVlOqATliFc4/exec';
     const TEMPLATE_SHEET_ID = '1_WIYT6FWa0fzy2iZnBqifxtRECKOjPB8MPpc9dbqqC0';
-    const PAGE_TITLES = { dashboard:'Dashboard', rpjmd:'RPJMD Kabupaten Indragiri Hulu (2025–2029)', sasaran:'Sasaran Renstra & Indikator', program:'Program', kegiatan:'Kegiatan', subkegiatan:'Subkegiatan', pokin:'Cascading Kinerja OPD', pohon:'Pohon Kinerja (berbasis outcome)', iku:'Indikator Kinerja Utama (IKU)', pkopd:'Perjanjian Kinerja (PK) Kepala OPD & IKU', rencana:'Rencana Aksi', pengukuran:'Pengukuran Kinerja', setting:'Pengaturan' };
+    const PAGE_TITLES = { dashboard:'Dashboard', rpjmd:'RPJMD Kabupaten Indragiri Hulu (2025–2029)', sasaran:'Sasaran Renstra & Indikator', program:'Program', kegiatan:'Kegiatan', subkegiatan:'Subkegiatan', pokin:'Cascading Kinerja OPD', pohon:'Pohon Kinerja (berbasis outcome)', iku:'Indikator Kinerja Utama (IKU)', pkopd:'Perjanjian Kinerja (PK) Kepala OPD & IKU', rencana:'Rencana Aksi', pengukuran:'Pengukuran Kinerja', lkjip:'Laporan Kinerja Instansi Pemerintah (LKjIP)', setting:'Pengaturan' };
     const MASTER_RPJMD = {"visi": "TERWUJUDNYA KABUPATEN INDRAGIRI HULU SEBAGAI PUSAT PELAYANAN, INDUSTRI BARANG DAN JASA DALAM LINGKUNGAN MASYARAKAT YANG RELIGIUS, BERBUDAYA, SERTA SEJAHTERA PADA TAHUN 2029", "misi": [{"kode": 1, "uraian": "Meningkatkan dan mengembangkan kuantitas, kualitas dan pemerataan pembangunan infrastruktur berkeadilan untuk mewujudkan peningkatan pelayanan masyarakat guna mencapai kesejahteraan rakyat"}, {"kode": 2, "uraian": "Meningkatkan dan mengembangkan kualitas sumber daya manusia yang sehat dan menguasai serta menerapkan ilmu pengetahuan dan teknologi guna mewujudkan Kabupaten Indragiri Hulu sebagai salah satu pusat kebudayaan di Provinsi Riau"}, {"kode": 3, "uraian": "Memberdayakan masyarakat untuk mengelola potensi sumber daya ekonomi secara optimal sebagai landasan yang kokoh dalam pembangunan struktur perekonomian daerah dan masyarakat yang kuat berbasis kerakyatan yang bertumpu pada sistem agribisnis"}, {"kode": 4, "uraian": "Menata dan mengembangkan manajemen pemerintah daerah yang responsif, akuntabilitas, transformatif dan partisipatif sebagai perwujudan reformasi birokrasi"}, {"kode": 5, "uraian": "Mengoptimalkan pengelolaan dan pemanfaatan sumber daya alam yang berwawasan ramah lingkungan"}, {"kode": 6, "uraian": "Mengembangkan pembangunan pedesaan sebagai basis pembangunan daerah"}, {"kode": 7, "uraian": "Membangun kehidupan beragama, keharmonisan sosial dan menjaga kerukunan antar umat beragama dan etnis di antara semua warga"}], "items": [{"kode": "1.1", "level": "Tujuan", "misi_ke": 1, "uraian": "Meningkatkan Pemerataan pembangunan Infrastruktur yang berkualitas", "indikator": "Persentase Kualitas Layanan Infrastruktur", "satuan": "%", "b2024": "26,27", "t2025": "28,70", "t2026": "32,02", "t2027": "34,38", "t2028": "36,80", "t2029": "39,31", "t2030": "42,38"}, {"kode": "1.1.1", "level": "Sasaran", "misi_ke": 1, "uraian": "Meningkatnya kualitas Infrastruktur Jalan", "indikator": "Persentase Panjang Jaringan Jalan Dalam Kondisi Baik", "satuan": "%", "b2024": "17,59", "t2025": "21,35", "t2026": "22,48", "t2027": "23,61", "t2028": "24,73", "t2029": "26,85", "t2030": "27,98"}, {"kode": "1.1.2", "level": "Sasaran", "misi_ke": 1, "uraian": "Meningkatnya kualitas infrastruktur lingkungan perumahan dan permukiman", "indikator": "Rumah tangga dengan akses sanitasi aman", "satuan": "%", "b2024": "9,52", "t2025": "10,26", "t2026": "12,09", "t2027": "13,12", "t2028": "14,24", "t2029": "15,45", "t2030": "16,77"}, {"kode": "1.1.2", "level": "Sasaran", "misi_ke": 1, "uraian": "Meningkatnya kualitas infrastruktur lingkungan perumahan dan permukiman", "indikator": "Akses Rumah Tangga Perkotaan terhadap Air Siap Minum Perpipaan", "satuan": "%", "b2024": "13,57", "t2025": "20,55", "t2026": "27,27", "t2027": "33,99", "t2028": "40,71", "t2029": "49,42", "t2030": "56,14"}, {"kode": "1.1.3", "level": "Sasaran", "misi_ke": 1, "uraian": "Meningkatnya Infrastruktur pengelolaan sumber daya air", "indikator": "Persentase Jaringan Irigasi Dalam Kondisi Baik", "satuan": "%", "b2024": "20,80", "t2025": "21,35", "t2026": "23,40", "t2027": "24,50", "t2028": "25,65", "t2029": "26,85", "t2030": "28,11"}, {"kode": "1.1.4", "level": "Sasaran", "misi_ke": 1, "uraian": "Meningkatnya pelayanan transportasi", "indikator": "Rasio konektifitas", "satuan": "Rasio", "b2024": "0,548", "t2025": "0,623", "t2026": "0,656", "t2027": "0,656", "t2028": "0,656", "t2029": "0,711", "t2030": "0,711"}, {"kode": "2.1", "level": "Tujuan", "misi_ke": 2, "uraian": "Meningkatkan kualitas SDM yang Sehat, Cerdas dan berdaya saing", "indikator": "Indeks Pembangunan Manusia (IPM)", "satuan": "Indeks", "b2024": "72,75", "t2025": "72,83-72,99", "t2026": "73,16-73,40", "t2027": "73,51-73,70", "t2028": "73,87-74,04", "t2029": "74,30-74,52", "t2030": "75,04-75,32"}, {"kode": "2.1.1", "level": "Sasaran", "misi_ke": 2, "uraian": "Meningkatnya tingkat kesehatan Masyarakat", "indikator": "Umur Harapan Hidup", "satuan": "Tahun", "b2024": "70,89", "t2025": "73,79", "t2026": "74,00", "t2027": "74,20", "t2028": "74,41", "t2029": "74,64", "t2030": "74,87"}, {"kode": "2.1.2", "level": "Sasaran", "misi_ke": 2, "uraian": "Meningkatnya kualitas pendidikan masyarakat", "indikator": "Harapan Lama Sekolah (HLS)", "satuan": "Tahun", "b2024": "12,6", "t2025": "12,67", "t2026": "12,75", "t2027": "12,84", "t2028": "12,92", "t2029": "13,00", "t2030": "13,09"}, {"kode": "2.1.2", "level": "Sasaran", "misi_ke": 2, "uraian": "Meningkatnya kualitas pendidikan masyarakat", "indikator": "Rata-Rata Lama Sekolah (RLS)", "satuan": "Tahun", "b2024": "8,43", "t2025": "8,46", "t2026": "8,48", "t2027": "8,50", "t2028": "8,52", "t2029": "8,63", "t2030": "8,77"}, {"kode": "2.1.3", "level": "Sasaran", "misi_ke": 2, "uraian": "Meningkatnya literasi digital masyarakat", "indikator": "Indeks Masyarakat Digital Indonesia (Digi)", "satuan": "Indeks", "b2024": "42,62", "t2025": "43,45", "t2026": "43,88", "t2027": "44,33", "t2028": "44,86", "t2029": "45,22", "t2030": "45,58"}, {"kode": "2.1.3", "level": "Sasaran", "misi_ke": 2, "uraian": "Meningkatnya literasi digital masyarakat", "indikator": "Indeks Pemerintah Digital (Pemdi)", "satuan": "Indeks", "b2024": "-", "t2025": "1,3", "t2026": "1,4", "t2027": "1,5", "t2028": "1,6", "t2029": "1,7", "t2030": "2,0"}, {"kode": "2.1.4", "level": "Sasaran", "misi_ke": 2, "uraian": "Meningkatnya kesetaraan gender dan kualitas keluarga", "indikator": "Indeks Ketimpangan Gender (IKG)", "satuan": "Indeks", "b2024": "0,57", "t2025": "0,56", "t2026": "0,54", "t2027": "0,52", "t2028": "0,51", "t2029": "0,50", "t2030": "0,49"}, {"kode": "2.1.4", "level": "Sasaran", "misi_ke": 2, "uraian": "Meningkatnya kesetaraan gender dan kualitas keluarga", "indikator": "Indeks Pembangunan Keluarga", "satuan": "Indeks", "b2024": "66,3", "t2025": "67,5", "t2026": "68,6", "t2027": "69,7", "t2028": "70,7", "t2029": "71,7", "t2030": "72,6"}, {"kode": "2.2", "level": "Tujuan", "misi_ke": 2, "uraian": "Meningkatkan pengembangan kemajuan kebudayaan daerah", "indikator": "Persentase benda, bangunan, struktur, situs, dan kawasan cagar budaya yang telah ditetapkan terhadap total pendaftaran", "satuan": "%", "b2024": "10", "t2025": "13", "t2026": "15", "t2027": "18", "t2028": "20", "t2029": "21", "t2030": "24"}, {"kode": "2.2", "level": "Tujuan", "misi_ke": 2, "uraian": "Meningkatkan pengembangan kemajuan kebudayaan daerah", "indikator": "Persentase warisan budaya tak benda yang telah ditetapkan terhadap total pencatatan", "satuan": "%", "b2024": "4", "t2025": "4", "t2026": "5", "t2027": "6", "t2028": "7", "t2029": "8", "t2030": "9"}, {"kode": "2.2.1", "level": "Sasaran", "misi_ke": 2, "uraian": "Meningkatnya warisan budaya daerah", "indikator": "Persentase Cagar Budaya yang Ditetapkan terhadap Objek Diduga Cagar Budaya (ODCB) yang terverifikasi dan tervalidasi", "satuan": "%", "b2024": "8", "t2025": "10", "t2026": "11", "t2027": "12", "t2028": "13", "t2029": "14", "t2030": "15"}, {"kode": "2.2.2", "level": "Sasaran", "misi_ke": 2, "uraian": "Meningkatnya warisan budaya ekspresi", "indikator": "Jumlah warisan budaya tak benda yang dicatat dan didaftarkan (WBTB)", "satuan": "WBTB", "b2024": "100", "t2025": "150", "t2026": "200", "t2027": "250", "t2028": "300", "t2029": "350", "t2030": "400"}, {"kode": "3.1", "level": "Tujuan", "misi_ke": 3, "uraian": "Mewujudkan pembangunan ekonomi yang mandiri, kokoh dan berdaya saing", "indikator": "Pertumbuhan Ekonomi", "satuan": "%", "b2024": "3,74", "t2025": "4,08-4,47", "t2026": "4,1-4,5", "t2027": "4,11-4,55", "t2028": "4,13-4,59", "t2029": "4,15-4,64", "t2030": "4,17-4,69"}, {"kode": "3.1", "level": "Tujuan", "misi_ke": 3, "uraian": "Mewujudkan pembangunan ekonomi yang mandiri, kokoh dan berdaya saing", "indikator": "Kontribusi PDRB Kabupaten", "satuan": "%", "b2024": "5,45", "t2025": "5,59-5,55", "t2026": "5,68-5,64", "t2027": "5,77-5,74", "t2028": "5,87-5,83", "t2029": "5,96-5,92", "t2030": "6,03-5,99"}, {"kode": "3.1.1", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya kemandirian ekonomi daerah", "indikator": "Ekspor Barang dan Jasa", "satuan": "% PDRB", "b2024": "22,65", "t2025": "24,75", "t2026": "26,85", "t2027": "28,95", "t2028": "31,05", "t2029": "33,15", "t2030": "35,25"}, {"kode": "3.1.1", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya kemandirian ekonomi daerah", "indikator": "PDRB per kapita", "satuan": "Rp Juta", "b2024": "129,13", "t2025": "131,86-132,85", "t2026": "145,77-149,30", "t2027": "159,68-165,76", "t2028": "173,59-182,21", "t2029": "187,49-198,66", "t2030": "206,84-222,72"}, {"kode": "3.1.1", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya kemandirian ekonomi daerah", "indikator": "Kontribusi PDRB Industri Pengolahan", "satuan": "%", "b2024": "27,51", "t2025": "27,05-28,5", "t2026": "27,43-28,53", "t2027": "27,82-28,55", "t2028": "28,20-28,57", "t2029": "28,59-28,61", "t2030": "28,80-29,03"}, {"kode": "3.1.2", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya realisasi investasi daerah", "indikator": "Pembentukan Modal Tetap Bruto", "satuan": "% PDRB", "b2024": "35,53", "t2025": "36,39-36,31", "t2026": "36,17-36,09", "t2027": "35,94-35,87", "t2028": "35,72-35,64", "t2029": "35,49-35,42", "t2030": "35,19-35,13"}, {"kode": "3.1.3", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya Peran Koperasi, UMKM dalam ekonomi daerah", "indikator": "Rasio Kewirausahaan Daerah", "satuan": "%", "b2024": "8,93", "t2025": "9,13", "t2026": "9,33", "t2027": "9,53", "t2028": "9,73", "t2029": "9,93", "t2030": "10,13"}, {"kode": "3.1.3", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya Peran Koperasi, UMKM dalam ekonomi daerah", "indikator": "Rasio Volume Usaha Koperasi terhadap PDRB", "satuan": "%", "b2024": "0,51", "t2025": "0,56", "t2026": "0,61", "t2027": "0,65", "t2028": "0,69", "t2029": "0,72", "t2030": "0,75"}, {"kode": "3.1.4", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya Daya Saing Daerah", "indikator": "Indeks Daya Saing Daerah", "satuan": "Indeks", "b2024": "3,47", "t2025": "3,51", "t2026": "3,56", "t2027": "3,60", "t2028": "3,65", "t2029": "3,69", "t2030": "3,74"}, {"kode": "3.1.5", "level": "Sasaran", "misi_ke": 3, "uraian": "Mengurangi kemiskinan dan ketimpangan", "indikator": "Tingkat Kemiskinan", "satuan": "%", "b2024": "6,02", "t2025": "6,00-5,62", "t2026": "5,65-5,11", "t2027": "5,30-4,60", "t2028": "4,95-4,09", "t2029": "4,60-3,59", "t2030": "4,32-3,31"}, {"kode": "3.1.5", "level": "Sasaran", "misi_ke": 3, "uraian": "Mengurangi kemiskinan dan ketimpangan", "indikator": "Rasio Gini", "satuan": "Indeks", "b2024": "0,295", "t2025": "0,291-0,292", "t2026": "0,287-0,289", "t2027": "0,283-0,287", "t2028": "0,279-0,284", "t2029": "0,275-0,281", "t2030": "0,271-0,279"}, {"kode": "3.1.6", "level": "Sasaran", "misi_ke": 3, "uraian": "Mengurangi angka pengangguran", "indikator": "Tingkat Pengangguran Terbuka", "satuan": "%", "b2024": "2,55", "t2025": "2,46-2,33", "t2026": "2,44-2,55", "t2027": "2,42-2,17", "t2028": "2,41-2,09", "t2029": "2,40-2,01", "t2030": "2,31-1,93"}, {"kode": "3.2", "level": "Tujuan", "misi_ke": 3, "uraian": "Mewujudkan Pembangunan Pertanian yang mandiri dan berdaya saing", "indikator": "Indeks Ketahanan Pangan", "satuan": "Indeks", "b2024": "60,71", "t2025": "62,06", "t2026": "63,41", "t2027": "64,76", "t2028": "66,11", "t2029": "67,46", "t2030": "68,81"}, {"kode": "3.2.1", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya akses pangan masyarakat", "indikator": "Prevalensi Ketidakcukupan Konsumsi Pangan", "satuan": "%", "b2024": "11,22", "t2025": "10,84", "t2026": "10,33", "t2027": "9,82", "t2028": "8,51", "t2029": "8,81", "t2030": "8,30"}, {"kode": "3.2.2", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya Ketersediaan Pangan", "indikator": "Persentase dari Cadangan Pangan Pemerintah (CPP) yang ditetapkan", "satuan": "%", "b2024": "7,64", "t2025": "47,64", "t2026": "62,64", "t2027": "100", "t2028": "100", "t2029": "100", "t2030": "100"}, {"kode": "3.2.3", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya Pemanfaatan Pangan", "indikator": "Angka Kebutuhan Energi (AKE)", "satuan": "Angka", "b2024": "1960,4", "t2025": "1983,7", "t2026": "2006,9", "t2027": "2030,2", "t2028": "2053,5", "t2029": "2076,7", "t2030": "2100,0"}, {"kode": "3.3", "level": "Tujuan", "misi_ke": 3, "uraian": "Meningkatkan Perkembangan Ekonomi Kreatif dan Pariwisata", "indikator": "Rasio PDRB Penyediaan Akomodasi Makan dan Minum", "satuan": "% PDRB", "b2024": "0,010", "t2025": "0,71-0,81", "t2026": "0,73-0,83", "t2027": "0,75-0,85", "t2028": "0,77-0,87", "t2029": "0,78-0,88", "t2030": "0,79-0,89"}, {"kode": "3.3.1", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya kontribusi ekonomi kreatif", "indikator": "Proporsi PDRB Ekonomi Kreatif", "satuan": "%", "b2024": "-", "t2025": "0,54-0,56", "t2026": "0,54-0,56", "t2027": "0,54-0,56", "t2028": "0,54-0,56", "t2029": "0,55-0,54", "t2030": "0,54-0,56"}, {"kode": "3.3.2", "level": "Sasaran", "misi_ke": 3, "uraian": "Meningkatnya pertumbuhan pariwisata", "indikator": "Jumlah Tamu Wisatawan", "satuan": "Orang", "b2024": "545074", "t2025": "490566", "t2026": "441509", "t2027": "485660", "t2028": "534226", "t2029": "587648", "t2030": "646413"}, {"kode": "4.1", "level": "Tujuan", "misi_ke": 4, "uraian": "Meningkatkan tata kelola pemerintahan yang baik", "indikator": "Indeks Reformasi Birokrasi", "satuan": "Indeks", "b2024": "73,33", "t2025": "69,33", "t2026": "70,49", "t2027": "71,65", "t2028": "72,82", "t2029": "74,00", "t2030": "75,19"}, {"kode": "4.1.1", "level": "Sasaran", "misi_ke": 4, "uraian": "Meningkatnya akuntabilitas penyelenggaraan pemerintahan daerah", "indikator": "Nilai akuntabilitas kinerja pemerintah (AKIP)", "satuan": "Nilai", "b2024": "66,87", "t2025": "73,25", "t2026": "74,45", "t2027": "75,66", "t2028": "76,90", "t2029": "78,16", "t2030": "79,43"}, {"kode": "4.1.1", "level": "Sasaran", "misi_ke": 4, "uraian": "Meningkatnya akuntabilitas penyelenggaraan pemerintahan daerah", "indikator": "Indeks Akses Keuangan Daerah (IKAD)", "satuan": "Indeks", "b2024": "-", "t2025": "4,27", "t2026": "4,40", "t2027": "4,54", "t2028": "4,67", "t2029": "4,81", "t2030": "4,94"}, {"kode": "4.1.2", "level": "Sasaran", "misi_ke": 4, "uraian": "Meningkatnya kualitas Pelayanan Publik", "indikator": "Indeks Pelayanan Publik", "satuan": "Poin", "b2024": "4,00", "t2025": "4,03", "t2026": "4,06", "t2027": "4,09", "t2028": "4,12", "t2029": "4,15", "t2030": "4,18"}, {"kode": "4.1.2", "level": "Sasaran", "misi_ke": 4, "uraian": "Meningkatnya kualitas Pelayanan Publik", "indikator": "Indeks Kepuasan Masyarakat", "satuan": "Poin", "b2024": "83,41", "t2025": "86,68", "t2026": "86,78", "t2027": "87,04", "t2028": "87,14", "t2029": "87,38", "t2030": "87,67"}, {"kode": "5.1", "level": "Tujuan", "misi_ke": 5, "uraian": "Meningkatkan kualitas lingkungan hidup", "indikator": "Indeks kualitas lingkungan hidup", "satuan": "Indeks", "b2024": "69,83", "t2025": "76,76", "t2026": "76,98", "t2027": "77,19", "t2028": "77,40", "t2029": "77,61", "t2030": "78,05"}, {"kode": "5.1.1", "level": "Sasaran", "misi_ke": 5, "uraian": "Meningkatnya kualitas air, udara dan tutupan lahan", "indikator": "Indeks kualitas air", "satuan": "Indeks", "b2024": "57,86", "t2025": "75,35", "t2026": "75,55", "t2027": "75,75", "t2028": "75,95", "t2029": "76,15", "t2030": "76,35"}, {"kode": "5.1.1", "level": "Sasaran", "misi_ke": 5, "uraian": "Meningkatnya kualitas air, udara dan tutupan lahan", "indikator": "Indeks kualitas udara", "satuan": "Indeks", "b2024": "91,35", "t2025": "78,93", "t2026": "79,23", "t2027": "79,53", "t2028": "79,83", "t2029": "80,13", "t2030": "80,43"}, {"kode": "5.1.1", "level": "Sasaran", "misi_ke": 5, "uraian": "Meningkatnya kualitas air, udara dan tutupan lahan", "indikator": "Indeks kualitas tutupan lahan", "satuan": "Indeks", "b2024": "50,60", "t2025": "75,19", "t2026": "75,26", "t2027": "75,33", "t2028": "75,40", "t2029": "75,47", "t2030": "75,54"}, {"kode": "5.1.2", "level": "Sasaran", "misi_ke": 5, "uraian": "Menurunnya intensitas Emisi Gas Rumah Kaca (GRK)", "indikator": "Penurunan Intensitas Emisi GRK", "satuan": "%", "b2024": "-", "t2025": "54,05", "t2026": "56,39", "t2027": "58,49", "t2028": "60,67", "t2029": "62,88", "t2030": "65,03"}, {"kode": "5.1.3", "level": "Sasaran", "misi_ke": 5, "uraian": "Mengurangi resiko bencana daerah", "indikator": "Indeks Risiko Bencana (IRB)", "satuan": "Indeks", "b2024": "124,65", "t2025": "121,00", "t2026": "118,97", "t2027": "117,97", "t2028": "116,98", "t2029": "116,00", "t2030": "115,03"}, {"kode": "5.1.3", "level": "Sasaran", "misi_ke": 5, "uraian": "Mengurangi resiko bencana daerah", "indikator": "Indeks Ketahanan Daerah (IKD)", "satuan": "Indeks", "b2024": "0,33", "t2025": "0,39", "t2026": "0,40", "t2027": "0,41", "t2028": "0,41", "t2029": "0,42", "t2030": "0,43"}, {"kode": "6.1", "level": "Tujuan", "misi_ke": 6, "uraian": "Meningkatkan Kemandirian desa", "indikator": "Indeks Desa", "satuan": "Indeks", "b2024": "-", "t2025": "0,41", "t2026": "0,47", "t2027": "0,75", "t2028": "0,79", "t2029": "0,94", "t2030": "1,00"}, {"kode": "6.1.1", "level": "Sasaran", "misi_ke": 6, "uraian": "Meningkatnya Ketahanan Lingkungan, Sosial, dan Ekonomi Desa", "indikator": "Indeks Ketahanan Lingkungan Desa", "satuan": "Indeks", "b2024": "-", "t2025": "0,12", "t2026": "0,14", "t2027": "0,25", "t2028": "0,26", "t2029": "0,31", "t2030": "0,32"}, {"kode": "6.1.1", "level": "Sasaran", "misi_ke": 6, "uraian": "Meningkatnya Ketahanan Lingkungan, Sosial, dan Ekonomi Desa", "indikator": "Indeks Ketahanan Sosial Desa", "satuan": "Indeks", "b2024": "-", "t2025": "0,14", "t2026": "0,16", "t2027": "0,25", "t2028": "0,26", "t2029": "0,32", "t2030": "0,34"}, {"kode": "6.1.1", "level": "Sasaran", "misi_ke": 6, "uraian": "Meningkatnya Ketahanan Lingkungan, Sosial, dan Ekonomi Desa", "indikator": "Indeks Ketahanan Ekonomi Desa", "satuan": "Indeks", "b2024": "-", "t2025": "0,15", "t2026": "0,17", "t2027": "0,25", "t2028": "0,27", "t2029": "0,31", "t2030": "0,34"}, {"kode": "6.1.2", "level": "Sasaran", "misi_ke": 6, "uraian": "Meningkatnya Penyelenggaraan Pemerintahan Desa", "indikator": "Nilai Kinerja Tata Kelola Pemerintahan Desa dan kualitas pembangunan", "satuan": "Nilai", "b2024": "0,78", "t2025": "0,80", "t2026": "0,82", "t2027": "0,84", "t2028": "0,86", "t2029": "0,88", "t2030": "0,90"}, {"kode": "7.1", "level": "Tujuan", "misi_ke": 7, "uraian": "Meningkatkan kerukunan, keharmonisan antar umat beragama dan etnis di antara semua warga", "indikator": "Persentase konflik bernuansa SARA", "satuan": "%", "b2024": "0", "t2025": "0", "t2026": "0", "t2027": "0", "t2028": "0", "t2029": "0", "t2030": "0"}, {"kode": "7.1.1", "level": "Sasaran", "misi_ke": 7, "uraian": "Meningkatnya Kerukunan Antar Umat Beragama", "indikator": "Jumlah konflik antar umat beragama", "satuan": "Kasus", "b2024": "0", "t2025": "0", "t2026": "0", "t2027": "0", "t2028": "0", "t2029": "0", "t2030": "0"}, {"kode": "7.1.2", "level": "Sasaran", "misi_ke": 7, "uraian": "Meningkatnya Keharmonisan Antar Etnis", "indikator": "Jumlah konflik antar etnis", "satuan": "Kasus", "b2024": "0", "t2025": "0", "t2026": "0", "t2027": "0", "t2028": "0", "t2029": "0", "t2030": "0"}]};
 
     const MASTER_RPJMD_PROGRAM = [
@@ -2196,6 +2222,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       if(tab === 'pkopd') renderPkOpd();
       if(tab === 'rencana') renderRencana(false);
       if(tab === 'pengukuran') renderPengukuran();
+      if(tab === 'lkjip') renderLkjip(true);
       if(tab === 'setting'){ if(!document.getElementById('pjEditId').value) pjResetForm(); renderSetting(); }
       closeSidebar();
     }
@@ -9005,6 +9032,1423 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       a.href = URL.createObjectURL(blob);
       a.click();
       URL.revokeObjectURL(a.href);
+    }
+
+    // =========================================================================
+    // MODUL LAPORAN KINERJA INSTANSI PEMERINTAH (LKjIP) OPD
+    // Mengacu: Perpres 29/2014, PermenPAN-RB 53/2014 (Lamp. II & III), PermenPAN-RB 88/2021
+    // =========================================================================
+    const LKJIP_REVIU_ITEMS = [
+      // I. Format (6 butir)
+      { id:'F1', grp:'I. Format (6 Butir)', text:'Laporan Kinerja (LKjIP) telah menampilkan data penting instansi pemerintah (profil, tupoksi, isu strategis, SDM).' },
+      { id:'F2', grp:'I. Format (6 Butir)', text:'LKjIP telah menyajikan informasi target kinerja (Renstra, IKU, & Perjanjian Kinerja).' },
+      { id:'F3', grp:'I. Format (6 Butir)', text:'LKjIP telah menyajikan capaian kinerja instansi yang memadai untuk seluruh indikator.' },
+      { id:'F4', grp:'I. Format (6 Butir)', text:'Telah menyajikan lampiran yang mendukung informasi pada badan laporan (PK bertanda tangan, dll.).' },
+      { id:'F5', grp:'I. Format (6 Butir)', text:'Telah menyajikan upaya perbaikan / rencana tindak lanjut ke depan secara konkret.' },
+      { id:'F6', grp:'I. Format (6 Butir)', text:'Telah menyajikan akuntabilitas keuangan (realisasi anggaran & analisis efisiensi sumber daya).' },
+      // II. Mekanisme Penyusunan (7 butir)
+      { id:'M1', grp:'II. Mekanisme Penyusunan (7 Butir)', text:'LKjIP disusun oleh unit kerja yang memiliki tugas dan fungsi untuk penyusunan pelaporan kinerja.' },
+      { id:'M2', grp:'II. Mekanisme Penyusunan (7 Butir)', text:'Informasi yang disampaikan dalam LKjIP telah didukung dengan data yang memadai.' },
+      { id:'M3', grp:'II. Mekanisme Penyusunan (7 Butir)', text:'Telah terdapat mekanisme penyampaian data dan informasi kinerja dari unit kerja ke penyusun LKjIP.' },
+      { id:'M4', grp:'II. Mekanisme Penyusunan (7 Butir)', text:'Telah ditetapkan penanggung jawab pengumpulan data/informasi di setiap unit kerja/bidang.' },
+      { id:'M5', grp:'II. Mekanisme Penyusunan (7 Butir)', text:'Data/informasi kinerja yang disampaikan dalam LKjIP telah diyakini keandalannya.' },
+      { id:'M6', grp:'II. Mekanisme Penyusunan (7 Butir)', text:'Analisis/penjelasan dalam LKjIP telah diketahui oleh unit kerja/bidang terkait.' },
+      { id:'M7', grp:'II. Mekanisme Penyusunan (7 Butir)', text:'Pelaporan kinerja berkala merupakan gabungan partisipasi dari unit kerja di bawahnya.' },
+      // III. Substansi (10 butir)
+      { id:'S1', grp:'III. Substansi (10 Butir)', text:'Tujuan/sasaran dalam LKjIP telah sesuai dengan tujuan/sasaran dalam Perjanjian Kinerja (PK).' },
+      { id:'S2', grp:'III. Substansi (10 Butir)', text:'Tujuan/sasaran dalam LKjIP telah selaras dengan Rencana Strategis (Renstra) OPD.' },
+      { id:'S3', grp:'III. Substansi (10 Butir)', text:'Jika butir S1/S2 berbeda (karena perubahan/revisi), telah terdapat penjelasan yang memadai.' },
+      { id:'S4', grp:'III. Substansi (10 Butir)', text:'Tujuan/sasaran dalam LKjIP telah sesuai dengan Indikator Kinerja yang ditetapkan.' },
+      { id:'S5', grp:'III. Substansi (10 Butir)', text:'Tujuan/sasaran dalam LKjIP telah sesuai dengan Indikator Kinerja Utama (IKU) OPD.' },
+      { id:'S6', grp:'III. Substansi (10 Butir)', text:'Jika butir S4/S5 berbeda, telah terdapat penjelasan yang memadai.' },
+      { id:'S7', grp:'III. Substansi (10 Butir)', text:'Telah terdapat perbandingan data kinerja dengan tahun lalu, tren historis, target Renstra, & standar nasional.' },
+      { id:'S8', grp:'III. Substansi (10 Butir)', text:'IKU dan Indikator Kinerja telah cukup mengukur pencapaian tujuan/sasaran.' },
+      { id:'S9', grp:'III. Substansi (10 Butir)', text:'Jika IKU belum cukup mengukur sasaran, telah terdapat penjelasan & rencana penyempurnaan.' },
+      { id:'S10', grp:'III. Substansi (10 Butir)', text:'IKU dan Indikator Kinerja telah memenuhi kaidah SMART.' }
+    ];
+
+    let lkjipViewMode = 'profil';
+    let lkjipState = {
+      tahun: '',
+      loadedTahun: '',
+      dok: {},
+      analisis: {}, // map by kode_indikator
+      patuhdiriDocs: []
+    };
+
+    function lkjipParseNum(v){
+      if(v === null || v === undefined || v === '') return null;
+      const s = String(v).trim().replace(/[^0-9,.\-]/g, '');
+      if(!s) return null;
+      // Handle format Indonesia 1.234,56 vs 1234.56
+      let norm = s;
+      if(norm.includes(',') && norm.includes('.')){
+        norm = norm.lastIndexOf(',') > norm.lastIndexOf('.') ? norm.replace(/\./g, '').replace(',', '.') : norm.replace(/,/g, '');
+      } else if(norm.includes(',')){
+        const parts = norm.split(',');
+        norm = parts.length === 2 && parts[1].length <= 2 ? norm.replace(',', '.') : norm.replace(/,/g, '');
+      }
+      const n = parseFloat(norm);
+      return isNaN(n) ? null : n;
+    }
+
+    function lkjipFmtNum(n, dec){
+      if(n === null || n === undefined || isNaN(n)) return '-';
+      const d = dec != null ? dec : 2;
+      return Number(n).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: d });
+    }
+
+    function lkjipFmtRp(n){
+      const v = Number(n) || 0;
+      return 'Rp ' + Math.round(v).toLocaleString('id-ID');
+    }
+
+    function lkjipSafeJson(str, fallback){
+      if(!str) return fallback;
+      if(typeof str === 'object') return str;
+      try { return JSON.parse(str); } catch(e) { return fallback; }
+    }
+
+    function lkjipPopulateTahun(){
+      const sel = document.getElementById('lkjipTahun');
+      if(!sel) return '2025';
+      if(!sel.options.length){
+        const curY = new Date().getFullYear();
+        const defY = (curY >= 2025 && curY <= 2029) ? String(curY) : '2025';
+        ['2025','2026','2027','2028','2029'].forEach(y => {
+          const opt = document.createElement('option');
+          opt.value = y; opt.textContent = y;
+          if(y === defY) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      }
+      return sel.value || '2025';
+    }
+
+    function lkjipDefaultDok(th){
+      return {
+        tahun: th,
+        isu_strategis: '',
+        profil_sdm: { total_asn:0, pns:0, pppk:0, non_asn:0, gol_iv:0, gol_iii:0, gol_ii:0, gol_i:0, s2_s3:0, s1_d4:0, d3:0, sma_kebawah:0 },
+        profil_sarpras: '',
+        bagan_sotk_url: '',
+        kata_pengantar: '',
+        ringkasan_eksekutif: '',
+        kesimpulan_bab4: '',
+        rtl_bab4: '',
+        pemanfaatan_lke: {
+          dialog_kinerja: '',
+          penyesuaian_renaksi_anggaran: '',
+          tindak_lanjut_lhe: '',
+          inovasi_prestasi: '',
+          bukti_links: []
+        },
+        lampiran: [], // { nama, jenis, url, sumber }
+        checklist_reviu: {}, // { F1: true, ... }
+        status_dokumen: 'Draft'
+      };
+    }
+
+    function lkjipCalcMetrics(ind, tahun){
+      const w = state.workspace || {};
+      const th = String(tahun);
+      const ki = String(ind.kode);
+      const ikuMeta = (w.iku || []).find(r => String(r.kode_indikator) === ki) || {};
+      const saved = lkjipState.analisis[ki] || {};
+      const polaritas = saved.polaritas || ikuMeta.polaritas || 'Maximize';
+      const statusData = saved.status_data || 'Final';
+
+      // Target dari RA Sasaran tahun berjalan -> fallback ke Renstra target_<tahun>
+      const { aS, aK } = activeRaMaps(th);
+      const raS = aS[ki] || null;
+      const pkM = pkMapByKode();
+      const pkS = raS ? pkM[raS.kode_rencana] : null;
+
+      const targetStr = (raS && raS.target_tahunan !== '' && raS.target_tahunan != null)
+        ? String(raS.target_tahunan)
+        : String(ind['target_' + th] || '');
+      let realStr = '';
+      if(pkS){
+        if(pkS.total_capaian !== '' && pkS.total_capaian != null) realStr = String(pkS.total_capaian);
+        else if(pkS.TW4_realisasi !== '' && pkS.TW4_realisasi != null) realStr = String(pkS.TW4_realisasi);
+        else if(pkS.TW3_realisasi !== '' && pkS.TW3_realisasi != null) realStr = String(pkS.TW3_realisasi);
+        else if(pkS.TW2_realisasi !== '' && pkS.TW2_realisasi != null) realStr = String(pkS.TW2_realisasi);
+        else if(pkS.TW1_realisasi !== '' && pkS.TW1_realisasi != null) realStr = String(pkS.TW1_realisasi);
+      }
+
+      const tNum = lkjipParseNum(targetStr);
+      const rNum = lkjipParseNum(realStr);
+      let capaianPct = null;
+      if(tNum !== null && rNum !== null){
+        if(tNum === 0){
+          capaianPct = (polaritas === 'Minimize') ? (rNum === 0 ? 100 : Math.max(0, 100 - rNum * 10)) : (rNum >= 0 ? 100 : 0);
+        } else if(polaritas === 'Minimize'){
+          capaianPct = ((2 * tNum - rNum) / tNum) * 100;
+        } else {
+          capaianPct = (rNum / tNum) * 100;
+        }
+        if(!isFinite(capaianPct)) capaianPct = null;
+      }
+
+      // Predikat sesuai LKjIP Inhu
+      let predikat = 'Belum Diukur';
+      let predCls = 'badge-muted';
+      if(capaianPct !== null){
+        if(capaianPct >= 85){ predikat = 'Sangat Berhasil'; predCls = 'badge-ok'; }
+        else if(capaianPct >= 70){ predikat = 'Berhasil'; predCls = 'badge-info'; }
+        else if(capaianPct >= 55){ predikat = 'Cukup Berhasil'; predCls = 'badge-warn'; }
+        else { predikat = 'Kurang Berhasil'; predCls = 'badge-bad'; }
+      }
+
+      // Target akhir Renstra 2029
+      const target2029Str = String(ind.target_2029 || ind.target_2030 || '');
+      const t29Num = lkjipParseNum(target2029Str);
+      let progresRenstraPct = null;
+      if(t29Num !== null && rNum !== null && t29Num !== 0){
+        progresRenstraPct = (polaritas === 'Minimize') ? ((2 * t29Num - rNum) / t29Num) * 100 : (rNum / t29Num) * 100;
+      }
+
+      // Agregasi Program, Subkegiatan, Pagu & Realisasi Anggaran pendukung Sasaran induk
+      const sasKode = String(ind.kode_sasaran_induk || '');
+      const sasObj = (w.sasaran || []).find(s => s.level === 'Sasaran' && String(s.kode) === sasKode) || {};
+      const progs = (w.program || []).filter(p => String(p.kode_sasaran_induk) === sasKode);
+      let autoPagu = 0, autoRealAng = 0;
+      const progLines = [];
+      progs.forEach(p => {
+        const kegs = (w.kegiatan || []).filter(k => String(k.kode_program_induk) === String(p.kode));
+        let pPagu = 0, pReal = 0;
+        const kendalas = [];
+        kegs.forEach(k => {
+          const subs = (w.subkegiatan || []).filter(sk => String(sk.kode_kegiatan_induk) === String(k.kode));
+          subs.forEach(sk => {
+            const rak = aK[sk.kode];
+            if(!rak) return;
+            const pg = Number(String(rak.anggaran || '0').replace(/[^0-9.\-]/g,'')) || 0;
+            pPagu += pg;
+            const pkk = pkM[rak.kode_rencana];
+            if(pkk){
+              const ra = Number(String(pkk.realisasi_anggaran || '0').replace(/[^0-9.\-]/g,'')) || 0;
+              pReal += ra;
+              [1,2,3,4].forEach(tw => {
+                const h = pkk['TW'+tw+'_hambatan'];
+                if(h && String(h).trim()) kendalas.push(`TW${tw}: ${String(h).trim()}`);
+              });
+            }
+          });
+        });
+        autoPagu += pPagu;
+        autoRealAng += pReal;
+        progLines.push(`- ${p.nama_program} (Pagu ${lkjipFmtRp(pPagu)}, Realisasi ${lkjipFmtRp(pReal)})${kendalas.length ? ' | Catatan Monev: ' + kendalas.slice(0,2).join('; ') : ''}`);
+      });
+
+      const paguFinal = (saved.lra_pagu_final !== '' && saved.lra_pagu_final != null) ? (lkjipParseNum(saved.lra_pagu_final) || 0) : autoPagu;
+      const realAngFinal = (saved.lra_realisasi_final !== '' && saved.lra_realisasi_final != null) ? (lkjipParseNum(saved.lra_realisasi_final) || 0) : autoRealAng;
+      const serapanPct = paguFinal > 0 ? (realAngFinal / paguFinal) * 100 : 0;
+
+      // Efisiensi Sumber Daya (anti-salah-interpretasi!)
+      let effStatus = 'Belum Tersedia';
+      let effKet = 'Data anggaran/capaian belum lengkap';
+      let effHematRp = Math.max(0, paguFinal - realAngFinal);
+      if(capaianPct !== null && paguFinal > 0){
+        if(capaianPct >= 100 && serapanPct < 100){
+          effStatus = 'Efisien';
+          effKet = `Target tercapai (${lkjipFmtNum(capaianPct)}%) dengan serapan ${lkjipFmtNum(serapanPct)}% (hemat ${lkjipFmtRp(effHematRp)})`;
+        } else if(capaianPct >= 100 && serapanPct >= 100){
+          effStatus = 'Efektif (Sesuai Pagu)';
+          effKet = `Target tercapai (${lkjipFmtNum(capaianPct)}%) dengan serapan ${lkjipFmtNum(serapanPct)}%`;
+        } else if(capaianPct < 100 && serapanPct > capaianPct + 10){
+          effStatus = 'Tidak Efisien';
+          effKet = `Serapan anggaran (${lkjipFmtNum(serapanPct)}%) jauh melampaui capaian kinerja (${lkjipFmtNum(capaianPct)}%)`;
+        } else {
+          effStatus = 'Perlu Peningkatan Efisiensi';
+          effKet = `Capaian kinerja ${lkjipFmtNum(capaianPct)}% vs serapan anggaran ${lkjipFmtNum(serapanPct)}%`;
+        }
+      }
+
+      const hist = lkjipSafeJson(saved.hist_json, {});
+      // Auto-isi baseline_2024 ke hist['2024'] jika kosong
+      if(!hist['2024'] && ind.baseline_2024 && String(ind.baseline_2024).trim() !== '-') {
+        hist['2024'] = String(ind.baseline_2024);
+      }
+      const pembanding = lkjipSafeJson(saved.pembanding_json, { ada_standar: false, prov_val:'', nas_val:'', sumber:'', tahun:'' });
+
+      return {
+        kode: ki,
+        sasaranKode: sasKode,
+        sasaran: sasObj.uraian_sasaran || '-',
+        indikator: ind.indikator || '-',
+        satuan: ind.satuan || '-',
+        polaritas,
+        statusData,
+        targetStr, realStr, tNum, rNum,
+        capaianPct, predikat, predCls,
+        target2029Str, progresRenstraPct,
+        hist, pembanding,
+        autoPagu, autoRealAng, paguFinal, realAngFinal, serapanPct,
+        effStatus, effKet, effHematRp,
+        progs, progLines,
+        hambatanSasaran: pkS ? (pkS.hambatan || '') : '',
+        rekomendasiSasaran: pkS ? (pkS.rekomendasi || '') : '',
+        saved
+      };
+    }
+
+    function switchLkjipView(mode){
+      captureLkjipDomToState();
+      lkjipViewMode = mode;
+      document.querySelectorAll('#lkjipViewTabs .vtab').forEach(b => b.classList.toggle('active', b.dataset.v === mode));
+      renderLkjip(false);
+    }
+
+    async function renderLkjip(fetchServer){
+      const th = lkjipPopulateTahun();
+      lkjipState.tahun = th;
+      const wrap = document.getElementById('lkjipContentWrap');
+      if(!wrap) return;
+
+      if(fetchServer && state.currentOpd && lkjipState.loadedTahun !== th){
+        wrap.innerHTML = `<div style="padding:32px;text-align:center;color:var(--muted)"><i class="fa-solid fa-spinner fa-spin"></i> Memuat data LKjIP Tahun ${escapeHtml(th)}...</div>`;
+        try {
+          const r = await callApi({
+            action: 'getLkjipData',
+            id_opd: state.currentOpd.id_opd,
+            token: state.currentOpd.token,
+            tahun: th
+          });
+          if(!r.success){
+            if(r.session_expired){ doLogout(true); return; }
+            throw new Error(r.message);
+          }
+          const def = lkjipDefaultDok(th);
+          if(r.dok){
+            def.isu_strategis = r.dok.isu_strategis || '';
+            def.profil_sdm = Object.assign(def.profil_sdm, lkjipSafeJson(r.dok.profil_sdm_json, {}));
+            def.profil_sarpras = r.dok.profil_sarpras || '';
+            def.bagan_sotk_url = r.dok.bagan_sotk_url || '';
+            def.kata_pengantar = r.dok.kata_pengantar || '';
+            def.ringkasan_eksekutif = r.dok.ringkasan_eksekutif || '';
+            def.kesimpulan_bab4 = r.dok.kesimpulan_bab4 || '';
+            def.rtl_bab4 = r.dok.rtl_bab4 || '';
+            def.pemanfaatan_lke = Object.assign(def.pemanfaatan_lke, lkjipSafeJson(r.dok.pemanfaatan_lke_json, {}));
+            def.lampiran = lkjipSafeJson(r.dok.lampiran_json, []);
+            def.checklist_reviu = lkjipSafeJson(r.dok.checklist_reviu_json, {});
+            def.status_dokumen = r.dok.status_dokumen || 'Draft';
+          }
+          lkjipState.dok = def;
+          lkjipState.analisis = {};
+          (r.analisis || []).forEach(a => {
+            if(a.kode_indikator) lkjipState.analisis[String(a.kode_indikator)] = a;
+          });
+          lkjipState.loadedTahun = th;
+        } catch(e){
+          lkjipState.dok = lkjipDefaultDok(th);
+          lkjipState.analisis = {};
+          lkjipState.loadedTahun = th;
+          console.warn('getLkjipData fallback:', e.message);
+        }
+      }
+      if(!lkjipState.dok || lkjipState.dok.tahun !== th){
+        lkjipState.dok = lkjipDefaultDok(th);
+      }
+
+      const w = state.workspace || {};
+      const indList = (w.sasaran || []).filter(r => r.level === 'Indikator');
+      const metrics = indList.map(ind => lkjipCalcMetrics(ind, th));
+
+      // Render Summary Bar
+      renderLkjipSummary(metrics);
+
+      // Render Active Sub-Tab
+      if(lkjipViewMode === 'profil') wrap.innerHTML = buildLkjipTabProfil(th, metrics);
+      else if(lkjipViewMode === 'capaian') wrap.innerHTML = buildLkjipTabCapaian(th, metrics);
+      else if(lkjipViewMode === 'analisis') wrap.innerHTML = buildLkjipTabAnalisis(th, metrics);
+      else if(lkjipViewMode === 'penutup') wrap.innerHTML = buildLkjipTabPenutup(th, metrics);
+      else if(lkjipViewMode === 'preview') wrap.innerHTML = `<div style="padding:10px 0">${renderLkjipDocumentHtml(false)}</div>`;
+    }
+
+    function renderLkjipSummary(metrics){
+      const sumEl = document.getElementById('lkjipSummary');
+      if(!sumEl) return;
+      const nInd = metrics.length;
+      const validCap = metrics.filter(m => m.capaianPct !== null);
+      const avgCap = validCap.length ? validCap.reduce((a,b) => a + b.capaianPct, 0) / validCap.length : 0;
+      const nLengkap7 = metrics.filter(m => m.saved.narasi_perbandingan && m.saved.narasi_penyebab_solusi && m.saved.narasi_efisiensi && m.saved.narasi_program).length;
+      const totPagu = metrics.reduce((a,b) => a + (b.paguFinal || 0), 0);
+      const totReal = metrics.reduce((a,b) => a + (b.realAngFinal || 0), 0);
+      const serapan = totPagu > 0 ? (totReal / totPagu) * 100 : 0;
+      const chk = lkjipState.dok.checklist_reviu || {};
+      const nChk = LKJIP_REVIU_ITEMS.filter(it => chk[it.id]).length;
+      const pctReviu = Math.round((nChk / LKJIP_REVIU_ITEMS.length) * 100);
+
+      sumEl.innerHTML = `
+        <div class="pk-sum-item"><div class="lbl">Indikator IKU</div><div class="val">${nInd}</div><div class="sub">${validCap.length} terukur</div></div>
+        <div class="pk-sum-item"><div class="lbl">Rata-rata Capaian</div><div class="val">${lkjipFmtNum(avgCap)}%</div><div class="sub">${metrics.filter(m=>m.capaianPct!==null && m.capaianPct>=100).length}/${nInd} ≥ 100%</div></div>
+        <div class="pk-sum-item"><div class="lbl">Realisasi Anggaran</div><div class="val">${lkjipFmtNum(serapan)}%</div><div class="sub">${lkjipFmtRp(totReal)}</div></div>
+        <div class="pk-sum-item"><div class="lbl">Analisis 7 Poin</div><div class="val">${nLengkap7}/${nInd}</div><div class="sub">PermenPAN-RB 53/2014</div></div>
+        <div class="pk-sum-item"><div class="lbl">Kesiapan Reviu</div><div class="val" style="color:${pctReviu>=85?'#15803d':(pctReviu>=50?'#b45309':'#b91c1c')}">${nChk}/23 (${pctReviu}%)</div><div class="sub">Status: ${escapeHtml(lkjipState.dok.status_dokumen || 'Draft')}</div></div>
+      `;
+    }
+
+    function captureLkjipDomToState(){
+      const d = lkjipState.dok;
+      if(!d) return;
+      const gv = id => { const el = document.getElementById(id); return el ? el.value : null; };
+      if(lkjipViewMode === 'profil'){
+        if(gv('lkjIsuStrategis') !== null) d.isu_strategis = gv('lkjIsuStrategis');
+        if(gv('lkjSarpras') !== null) d.profil_sarpras = gv('lkjSarpras');
+        if(gv('lkjBaganUrl') !== null) d.bagan_sotk_url = gv('lkjBaganUrl');
+        if(gv('lkjStatusDok') !== null) d.status_dokumen = gv('lkjStatusDok');
+        ['total_asn','pns','pppk','non_asn','gol_iv','gol_iii','gol_ii','gol_i','s2_s3','s1_d4','d3','sma_kebawah'].forEach(k => {
+          const v = gv('lkjSdm_' + k);
+          if(v !== null) d.profil_sdm[k] = parseInt(v, 10) || 0;
+        });
+      } else if(lkjipViewMode === 'capaian'){
+        const th = Number(lkjipState.tahun) || 2025;
+        document.querySelectorAll('[data-lkj-cap-kode]').forEach(row => {
+          const ki = row.getAttribute('data-lkj-cap-kode');
+          const cur = lkjipState.analisis[ki] || { kode_indikator: ki };
+          const pol = row.querySelector('.lkj-pol');
+          const st = row.querySelector('.lkj-st');
+          if(pol) cur.polaritas = pol.value;
+          if(st) cur.status_data = st.value;
+          const hist = lkjipSafeJson(cur.hist_json, {});
+          [th-3, th-2, th-1].forEach(y => {
+            const inp = row.querySelector(`.lkj-hist[data-y="${y}"]`);
+            if(inp) hist[String(y)] = inp.value.trim();
+          });
+          cur.hist_json = JSON.stringify(hist);
+          const pem = lkjipSafeJson(cur.pembanding_json, {});
+          const pv = row.querySelector('.lkj-prov');
+          const nv = row.querySelector('.lkj-nas');
+          const sb = row.querySelector('.lkj-sumber');
+          if(pv) pem.prov_val = pv.value.trim();
+          if(nv) pem.nas_val = nv.value.trim();
+          if(sb) pem.sumber = sb.value.trim();
+          pem.ada_standar = Boolean(pem.prov_val || pem.nas_val);
+          cur.pembanding_json = JSON.stringify(pem);
+          lkjipState.analisis[ki] = cur;
+        });
+      } else if(lkjipViewMode === 'analisis'){
+        document.querySelectorAll('[data-lkj-an-kode]').forEach(card => {
+          const ki = card.getAttribute('data-lkj-an-kode');
+          const cur = lkjipState.analisis[ki] || { kode_indikator: ki };
+          ['fakta_lapangan','narasi_perbandingan','narasi_penyebab_solusi','narasi_efisiensi','narasi_program'].forEach(f => {
+            const el = card.querySelector(`[data-field="${f}"]`);
+            if(el) cur[f] = el.value;
+          });
+          lkjipState.analisis[ki] = cur;
+        });
+        document.querySelectorAll('[data-lkj-lra-kode]').forEach(tr => {
+          const ki = tr.getAttribute('data-lkj-lra-kode');
+          const cur = lkjipState.analisis[ki] || { kode_indikator: ki };
+          const pg = tr.querySelector('.lkj-lra-pagu');
+          const rl = tr.querySelector('.lkj-lra-real');
+          if(pg) cur.lra_pagu_final = pg.value.replace(/[^0-9.\-]/g, '');
+          if(rl) cur.lra_realisasi_final = rl.value.replace(/[^0-9.\-]/g, '');
+          lkjipState.analisis[ki] = cur;
+        });
+      } else if(lkjipViewMode === 'penutup'){
+        if(gv('lkjKataPengantar') !== null) d.kata_pengantar = gv('lkjKataPengantar');
+        if(gv('lkjRingkasanEks') !== null) d.ringkasan_eksekutif = gv('lkjRingkasanEks');
+        if(gv('lkjKesimpulan') !== null) d.kesimpulan_bab4 = gv('lkjKesimpulan');
+        if(gv('lkjRtlBab4') !== null) d.rtl_bab4 = gv('lkjRtlBab4');
+        if(gv('lkjLkeDialog') !== null) d.pemanfaatan_lke.dialog_kinerja = gv('lkjLkeDialog');
+        if(gv('lkjLkeRealokasi') !== null) d.pemanfaatan_lke.penyesuaian_renaksi_anggaran = gv('lkjLkeRealokasi');
+        if(gv('lkjLkeLhe') !== null) d.pemanfaatan_lke.tindak_lanjut_lhe = gv('lkjLkeLhe');
+        if(gv('lkjLkeInovasi') !== null) d.pemanfaatan_lke.inovasi_prestasi = gv('lkjLkeInovasi');
+        document.querySelectorAll('.lkj-reviu-cb').forEach(cb => {
+          d.checklist_reviu[cb.dataset.rid] = cb.checked;
+        });
+      }
+    }
+
+    function buildLkjipTabProfil(th, metrics){
+      const d = lkjipState.dok;
+      const sdm = d.profil_sdm || {};
+      const info = (state.workspace && state.workspace.infoOpd) || {};
+      const opdNama = state.currentOpd ? state.currentOpd.nama_opd : 'Perangkat Daerah';
+      const lampList = Array.isArray(d.lampiran) ? d.lampiran : [];
+      return `
+        <div class="msg msg-info" style="margin-bottom:14px">
+          <i class="fa-solid fa-circle-info"></i>
+          <b>Auto-Integrasi EKA TITAH:</b> Profil Kelembagaan (<code>Info_OPD</code>), Renstra 2025–2029, IKU, dan Perjanjian Kinerja otomatis ditarik ke BAB I &amp; II. Lengkapi <b>Isu Strategis</b>, <b>SDM/Sarpras</b>, dan <b>Lampiran PK</b> di bawah ini.
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:16px">
+          <div style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px">
+            <div style="font-weight:700;margin-bottom:6px;color:var(--navy-deep)"><i class="fa-solid fa-landmark"></i> Profil Kelembagaan (Otomatis dari Pengaturan)</div>
+            <div style="font-size:12.5px;line-height:1.55;color:var(--ink-soft)">
+              <div><b>OPD:</b> ${escapeHtml(opdNama)}</div>
+              <div><b>Kepala OPD:</b> ${escapeHtml(info.kepala_nama || '(belum diisi di Pengaturan)')}</div>
+              <div><b>Perbup SOTK:</b> ${escapeHtml(info.perbup_sotk || '(belum diisi di Pengaturan)')}</div>
+              <div style="margin-top:6px"><button class="btn btn-line btn-sm" onclick="switchTab('setting')"><i class="fa-solid fa-pen"></i> Edit di Pengaturan</button></div>
+            </div>
+          </div>
+          <div style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px">
+            <div style="font-weight:700;margin-bottom:6px;color:var(--navy-deep)"><i class="fa-solid fa-sitemap"></i> Bagan Struktur Organisasi &amp; Status Dokumen</div>
+            <div class="fg" style="margin-bottom:8px">
+              <label style="font-size:12px">URL Gambar Bagan SOTK (Google Drive / Upload)</label>
+              <div style="display:flex;gap:6px">
+                <input type="text" id="lkjBaganUrl" value="${escapeHtml(d.bagan_sotk_url || '')}" placeholder="https://drive.google.com/..." style="flex:1">
+                <label class="btn btn-line btn-sm" style="cursor:pointer;margin:0"><i class="fa-solid fa-upload"></i> Upload<input type="file" accept="image/*" style="display:none" onchange="lkjipUploadBagan(this)"></label>
+              </div>
+            </div>
+            <div class="fg" style="margin-bottom:0">
+              <label style="font-size:12px">Status Penyusunan LKjIP Tahun ${escapeHtml(th)}</label>
+              <select id="lkjStatusDok">
+                <option value="Draft" ${d.status_dokumen==='Draft'?'selected':''}>Draft (Sedang Disusun)</option>
+                <option value="Siap Reviu" ${d.status_dokumen==='Siap Reviu'?'selected':''}>Siap Reviu Internal / APIP</option>
+                <option value="Final" ${d.status_dokumen==='Final'?'selected':''}>Final (Siap Publikasi)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="fg">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <label style="margin:0"><b>Isu Strategis / Permasalahan Utama OPD (Wajib BAB I PermenPAN-RB 53/2014)</b></label>
+            <button class="btn btn-line btn-sm" id="btnLkjGenIsu" onclick="lkjipGenRingkasanPenutupAi()"><i class="fa-solid fa-wand-magic-sparkles"></i> Bantu Susun Isu &amp; Narasi (AI)</button>
+          </div>
+          <textarea id="lkjIsuStrategis" rows="4" placeholder="Uraikan 3-5 permasalahan utama / strategic issues yang dihadapi OPD pada tahun ${escapeHtml(th)}...">${escapeHtml(d.isu_strategis || '')}</textarea>
+        </div>
+
+        <div style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            <div style="font-weight:700;color:var(--navy-deep)"><i class="fa-solid fa-users"></i> Profil Sumber Daya Manusia (ASN) &amp; Sarpras (BAB I)</div>
+            <label class="btn btn-primary btn-sm" id="btnLkjEkstrakSdm" style="cursor:pointer;margin:0"><i class="fa-solid fa-file-import"></i> Ekstrak dari PDF/Word/Excel (AI)<input type="file" accept=".pdf,.docx,.xlsx,.xls,.txt" style="display:none" onchange="lkjipExtractClientFile(this,'profil_sdm')"></label>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:10px">
+            ${[
+              ['total_asn','Total Pegawai'],['pns','PNS'],['pppk','PPPK'],['non_asn','Non-ASN/THL'],
+              ['gol_iv','Gol. IV'],['gol_iii','Gol. III'],['gol_ii','Gol. II'],['gol_i','Gol. I'],
+              ['s2_s3','S2 / S3'],['s1_d4','S1 / D4'],['d3','D3'],['sma_kebawah','SMA/Sederajat']
+            ].map(([k,lbl]) => `<div class="fg" style="margin:0"><label style="font-size:11px">${lbl}</label><input type="number" min="0" id="lkjSdm_${k}" value="${sdm[k] || 0}" style="padding:6px 8px"></div>`).join('')}
+          </div>
+          <div class="fg" style="margin:0">
+            <label style="font-size:12px">Ringkasan Sarana &amp; Prasarana Utama OPD</label>
+            <textarea id="lkjSarpras" rows="2" placeholder="Contoh: Gedung kantor induk, kendaraan operasional, laboratorium/fasilitas pelayanan publik...">${escapeHtml(d.profil_sarpras || '')}</textarea>
+          </div>
+        </div>
+
+        <div style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            <div style="font-weight:700;color:var(--navy-deep)"><i class="fa-solid fa-paperclip"></i> Lampiran Wajib (Perjanjian Kinerja Bertanda Tangan &amp; Dokumen Pendukung)</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-primary btn-sm" id="btnSyncPatuhdiri" onclick="lkjipSyncPatuhdiri()"><i class="fa-solid fa-rotate"></i> Tarik Link PK dari Patuhdiri</button>
+              <label class="btn btn-line btn-sm" id="btnUploadLampiran" style="cursor:pointer;margin:0"><i class="fa-solid fa-cloud-arrow-up"></i> Upload ke Drive (≤10MB)<input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" style="display:none" onchange="lkjipUploadLampiran(this)"></label>
+              <button class="btn btn-line btn-sm" onclick="lkjipAddManualLampiran()"><i class="fa-solid fa-link"></i> Tempel Link Drive</button>
+            </div>
+          </div>
+          ${lampList.length ? `
+            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Nama Dokumen</th><th>Jenis / Sumber</th><th>Tautan</th><th style="width:70px">Aksi</th></tr></thead><tbody>
+              ${lampList.map((l, idx) => `<tr>
+                <td><b>${escapeHtml(l.nama || '-')}</b></td>
+                <td><span class="badge badge-info">${escapeHtml(l.sumber || 'Manual')}</span> ${escapeHtml(l.status_verifikasi || '')}</td>
+                <td><a href="${escapeHtml(l.url)}" target="_blank" rel="noopener" style="color:var(--idds-primary);font-weight:600"><i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Dokumen</a></td>
+                <td><button class="btn btn-danger btn-sm" onclick="lkjipDelLampiran(${idx})"><i class="fa-solid fa-trash"></i></button></td>
+              </tr>`).join('')}
+            </tbody></table></div>
+          ` : `<div style="font-size:12.5px;color:var(--muted);padding:10px 0">Belum ada lampiran. Klik <b>Tarik Link PK dari Patuhdiri</b> untuk mengimpor otomatis tautan Perjanjian Kinerja bertanda tangan tanpa upload ulang!</div>`}
+        </div>
+      `;
+    }
+
+    function buildLkjipTabCapaian(th, metrics){
+      const yNum = Number(th) || 2025;
+      const histYears = [yNum - 3, yNum - 2, yNum - 1];
+      if(!metrics.length){
+        return `<div class="msg msg-warn">Belum ada Indikator Sasaran Renstra. Lengkapi dulu di menu <b>Renstra &gt; Sasaran Renstra</b>.</div>`;
+      }
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+          <div style="font-size:12.5px;color:var(--ink-soft)">
+            <i class="fa-solid fa-shield-halved" style="color:var(--idds-primary)"></i>
+            <b>Kalkulator Anti-Salah-Hitung:</b> Target &amp; Realisasi ditarik otomatis dari <b>Pengukuran Kinerja</b>. Atur Polaritas (<i>Maximize/Minimize</i>), lengkapi Tren 3 Tahun, &amp; cari Standar Nasional.
+          </div>
+          <label class="btn btn-primary btn-sm" id="btnLkjEkstrakHist" style="cursor:pointer;margin:0"><i class="fa-solid fa-file-pdf"></i> Ekstrak Historis dari PDF LKjIP Lama (AI)<input type="file" accept=".pdf,.docx,.txt" style="display:none" onchange="lkjipExtractClientFile(this,'lkjip_lama')"></label>
+        </div>
+
+        <div class="tbl-wrap">
+          <table class="tbl" style="font-size:12px">
+            <thead>
+              <tr>
+                <th style="min-width:210px">Sasaran &amp; Indikator (IKU)</th>
+                <th style="width:115px">Polaritas &amp; Status</th>
+                ${histYears.map(y => `<th style="width:72px;text-align:center">Real ${y}</th>`).join('')}
+                <th style="width:76px;text-align:center">Target ${th}</th>
+                <th style="width:76px;text-align:center">Real ${th}</th>
+                <th style="width:92px;text-align:center">Capaian &amp; Predikat</th>
+                <th style="width:90px;text-align:center">vs Renstra 2029</th>
+                <th style="min-width:200px">Pembanding Prov / Nasional</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${metrics.map(m => `
+                <tr data-lkj-cap-kode="${escapeHtml(m.kode)}">
+                  <td>
+                    <div style="font-size:11px;color:var(--muted)">${escapeHtml(m.sasaran)}</div>
+                    <div style="font-weight:700;color:var(--ink)">[${escapeHtml(m.kode)}] ${escapeHtml(m.indikator)}</div>
+                    <div style="font-size:11px;color:var(--muted)">Satuan: ${escapeHtml(m.satuan)}</div>
+                  </td>
+                  <td>
+                    <select class="lkj-pol" onchange="captureLkjipDomToState();renderLkjip(false)" style="width:100%;padding:4px;font-size:11.5px;margin-bottom:4px">
+                      <option value="Maximize" ${m.polaritas!=='Minimize'?'selected':''}>↑ Maximize</option>
+                      <option value="Minimize" ${m.polaritas==='Minimize'?'selected':''}>↓ Minimize</option>
+                    </select>
+                    <select class="lkj-st" style="width:100%;padding:4px;font-size:11px">
+                      <option value="Final" ${m.statusData==='Final'?'selected':''}>Data Final</option>
+                      <option value="Sementara" ${m.statusData==='Sementara'?'selected':''}>Angka Sementara</option>
+                      <option value="Lag Data BPS" ${m.statusData==='Lag Data BPS'?'selected':''}>Lag Data BPS</option>
+                    </select>
+                  </td>
+                  ${histYears.map(y => `<td><input type="text" class="lkj-hist" data-y="${y}" value="${escapeHtml(m.hist[String(y)] || '')}" placeholder="-" style="width:100%;padding:4px 6px;text-align:center;font-size:12px"></td>`).join('')}
+                  <td style="text-align:center;font-weight:700">${escapeHtml(m.targetStr || '-')}</td>
+                  <td style="text-align:center;font-weight:700;color:var(--navy-deep)">${escapeHtml(m.realStr || '-')}</td>
+                  <td style="text-align:center">
+                    <div style="font-weight:800;font-size:13px">${m.capaianPct !== null ? lkjipFmtNum(m.capaianPct) + '%' : '-'}</div>
+                    <span class="badge ${m.predCls}" style="font-size:10px">${escapeHtml(m.predikat)}</span>
+                  </td>
+                  <td style="text-align:center">
+                    <div style="font-size:11px;color:var(--muted)">T2029: ${escapeHtml(m.target2029Str || '-')}</div>
+                    <div style="font-weight:700">${m.progresRenstraPct !== null ? lkjipFmtNum(m.progresRenstraPct) + '%' : '-'}</div>
+                  </td>
+                  <td>
+                    <div style="display:flex;gap:4px;margin-bottom:4px">
+                      <input type="text" class="lkj-prov" value="${escapeHtml(m.pembanding.prov_val || '')}" placeholder="Prov Riau" style="width:50%;padding:4px 6px;font-size:11.5px">
+                      <input type="text" class="lkj-nas" value="${escapeHtml(m.pembanding.nas_val || '')}" placeholder="Nasional" style="width:50%;padding:4px 6px;font-size:11.5px">
+                    </div>
+                    <div style="display:flex;gap:4px;align-items:center">
+                      <input type="text" class="lkj-sumber" value="${escapeHtml(m.pembanding.sumber || '')}" placeholder="Sumber (BPS/SPM/dll)" style="flex:1;padding:4px 6px;font-size:11px">
+                      <button class="btn btn-line btn-sm" id="btnStd_${escapeHtml(m.kode).replace(/[^a-zA-Z0-9]/g,'_')}" onclick="lkjipCariStandarNasional('${escapeHtml(m.kode)}')" title="Cari Standar Nasional via AI + Google Search" style="padding:4px 7px"><i class="fa-solid fa-magnifying-glass"></i> AI</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function buildLkjipTabAnalisis(th, metrics){
+      if(!metrics.length){
+        return `<div class="msg msg-warn">Belum ada Indikator Sasaran Renstra.</div>`;
+      }
+      const cardsHtml = metrics.map((m, idx) => {
+        const s = m.saved || {};
+        const btnId = 'btnGenAn_' + m.kode.replace(/[^a-zA-Z0-9]/g,'_');
+        return `
+          <div data-lkj-an-kode="${escapeHtml(m.kode)}" style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px">
+              <div>
+                <div style="font-size:11.5px;color:var(--muted);font-weight:600">SASARAN ${idx+1}: ${escapeHtml(m.sasaran)}</div>
+                <div style="font-size:14.5px;font-weight:800;color:var(--navy-deep)">[${escapeHtml(m.kode)}] ${escapeHtml(m.indikator)} (${escapeHtml(m.satuan)})</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:12px">
+                  <span class="badge ${m.predCls}">Capaian: ${m.capaianPct!==null?lkjipFmtNum(m.capaianPct)+'%':'-'} (${escapeHtml(m.predikat)})</span>
+                  <span class="badge badge-info">Target ${th}: ${escapeHtml(m.targetStr||'-')} → Real: ${escapeHtml(m.realStr||'-')}</span>
+                  <span class="badge badge-muted">Efisiensi: ${escapeHtml(m.effStatus)}</span>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm" id="${btnId}" onclick="lkjipGenAnalisisAi('${escapeHtml(m.kode)}')"><i class="fa-solid fa-wand-magic-sparkles"></i> Susun Narasi 7 Poin (AI Anti-Template)</button>
+            </div>
+
+            <div class="fg" style="margin-bottom:10px">
+              <label style="font-size:12px"><b>Fakta Lapangan Khas OPD (Input 2–3 Poin Nyata)</b> <small style="color:var(--muted)">— agar narasi AI benar-benar unik &amp; tidak mirip OPD lain</small></label>
+              <textarea data-field="fakta_lapangan" rows="2" placeholder="Contoh: Ada percepatan layanan online mulai Mei; kendala teknis cuaca/lelang di TW 2; inovasi layanan jemput bola...">${escapeHtml(s.fakta_lapangan || '')}</textarea>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px">
+              <div class="fg" style="margin:0">
+                <label style="font-size:12px"><b>Poin 1–4: Perbandingan Target, Tren Historis, Renstra 2029 &amp; Standar Nasional</b></label>
+                <textarea data-field="narasi_perbandingan" rows="4" placeholder="Klik tombol AI di atas atau tulis manual analisis perbandingan...">${escapeHtml(s.narasi_perbandingan || '')}</textarea>
+              </div>
+              <div class="fg" style="margin:0">
+                <label style="font-size:12px"><b>Poin 5: Penyebab Keberhasilan / Kegagalan &amp; Alternatif Solusi</b></label>
+                <textarea data-field="narasi_penyebab_solusi" rows="4" placeholder="Faktor pendorong, akar masalah riil, dan solusi konkret...">${escapeHtml(s.narasi_penyebab_solusi || '')}</textarea>
+              </div>
+              <div class="fg" style="margin:0">
+                <label style="font-size:12px"><b>Poin 6: Analisis Efisiensi Penggunaan Sumber Daya &amp; Anggaran</b></label>
+                <textarea data-field="narasi_efisiensi" rows="3" placeholder="Ulasan keterkaitan serapan anggaran (${lkjipFmtNum(m.serapanPct)}%) dengan capaian kinerja (${m.capaianPct!==null?lkjipFmtNum(m.capaianPct)+'%':'-'})...">${escapeHtml(s.narasi_efisiensi || '')}</textarea>
+              </div>
+              <div class="fg" style="margin:0">
+                <label style="font-size:12px"><b>Poin 7: Analisis Program/Kegiatan Pendukung</b></label>
+                <textarea data-field="narasi_program" rows="3" placeholder="Kontribusi program/subkegiatan yang menunjang atau menghambat sasaran ini...">${escapeHtml(s.narasi_program || '')}</textarea>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const lraTable = `
+        <div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:18px">
+          <div style="font-weight:800;color:var(--navy-deep);margin-bottom:6px"><i class="fa-solid fa-coins"></i> Rekonsiliasi LRA Final &amp; Analisis Efisiensi Sumber Daya (BAB III.B)</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Nilai Pagu &amp; Realisasi otomatis ditarik dari DPA/Monev EKA TITAH. Bila ada selisih dengan <b>LRA Final SIPD/BPKAD</b>, silakan sesuaikan langsung pada kolom di bawah.</div>
+          <div class="tbl-wrap">
+            <table class="tbl" style="font-size:12px">
+              <thead>
+                <tr>
+                  <th>Indikator Sasaran</th>
+                  <th style="width:145px">Pagu Final (Rp)</th>
+                  <th style="width:145px">Realisasi LRA (Rp)</th>
+                  <th style="width:80px;text-align:center">% Serapan</th>
+                  <th style="width:80px;text-align:center">% Kinerja</th>
+                  <th style="min-width:190px">Status &amp; Analisis Efisiensi</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${metrics.map(m => `
+                  <tr data-lkj-lra-kode="${escapeHtml(m.kode)}">
+                    <td><b>[${escapeHtml(m.kode)}]</b> ${escapeHtml(m.indikator)}</td>
+                    <td><input type="text" class="lkj-lra-pagu" value="${Math.round(m.paguFinal || 0)}" onchange="captureLkjipDomToState();renderLkjip(false)" style="width:100%;padding:5px 7px;text-align:right"></td>
+                    <td><input type="text" class="lkj-lra-real" value="${Math.round(m.realAngFinal || 0)}" onchange="captureLkjipDomToState();renderLkjip(false)" style="width:100%;padding:5px 7px;text-align:right"></td>
+                    <td style="text-align:center;font-weight:700">${lkjipFmtNum(m.serapanPct)}%</td>
+                    <td style="text-align:center;font-weight:700">${m.capaianPct!==null?lkjipFmtNum(m.capaianPct)+'%':'-'}</td>
+                    <td>
+                      <span class="badge ${m.effStatus==='Efisien'?'badge-ok':(m.effStatus==='Tidak Efisien'?'badge-bad':'badge-warn')}">${escapeHtml(m.effStatus)}</span>
+                      <div style="font-size:11px;color:var(--muted);margin-top:2px">${escapeHtml(m.effKet)}</div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      return cardsHtml + lraTable;
+    }
+
+    function buildLkjipTabPenutup(th, metrics){
+      const d = lkjipState.dok;
+      const pem = d.pemanfaatan_lke || {};
+      const chk = d.checklist_reviu || {};
+      const groups = [...new Set(LKJIP_REVIU_ITEMS.map(x => x.grp))];
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+          <div style="font-size:12.5px;color:var(--ink-soft)">Susun <b>Kata Pengantar, Ringkasan Eksekutif, BAB IV Penutup</b>, lengkapi <b>Bukti Pemanfaatan (LKE 3.c — Bobot 7,5%)</b>, dan lakukan <b>Reviu Mandiri 23 Butir</b>.</div>
+          <button class="btn btn-primary btn-sm" id="btnGenRingkasanPenutup" onclick="lkjipGenRingkasanPenutupAi()"><i class="fa-solid fa-wand-magic-sparkles"></i> Susun Ringkasan Eksekutif &amp; Penutup (AI)</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-bottom:16px">
+          <div class="fg" style="margin:0"><label><b>Kata Pengantar</b></label><textarea id="lkjKataPengantar" rows="4">${escapeHtml(d.kata_pengantar || '')}</textarea></div>
+          <div class="fg" style="margin:0"><label><b>Ringkasan Eksekutif (Executive Summary)</b></label><textarea id="lkjRingkasanEks" rows="4">${escapeHtml(d.ringkasan_eksekutif || '')}</textarea></div>
+          <div class="fg" style="margin:0"><label><b>BAB IV — Simpulan Umum</b></label><textarea id="lkjKesimpulan" rows="4">${escapeHtml(d.kesimpulan_bab4 || '')}</textarea></div>
+          <div class="fg" style="margin:0"><label><b>BAB IV — Langkah Perbaikan Masa Mendatang (RTL Spesifik)</b></label><textarea id="lkjRtlBab4" rows="4" placeholder="Wajib memuat langkah konkret untuk indikator yang capaiannya < 100%...">${escapeHtml(d.rtl_bab4 || '')}</textarea></div>
+        </div>
+
+        <div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px">
+          <div style="font-weight:800;color:var(--navy-deep);margin-bottom:6px"><i class="fa-solid fa-star"></i> Bukti Pemanfaatan Laporan Kinerja (Kriteria 3.c LKE PermenPAN-RB 88/2021 — Bobot Terbesar 7,5%!)</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px">
+            <div class="fg" style="margin:0"><label style="font-size:12px">1. Dialog Kinerja / Rapat Evaluasi Pimpinan (Tanggal &amp; Keputusan)</label><textarea id="lkjLkeDialog" rows="2" placeholder="Contoh: Rapat evaluasi TW II & TW III dipimpin Kepala Dinas tgl ... menghasilkan keputusan percepatan...">${escapeHtml(pem.dialog_kinerja || '')}</textarea></div>
+            <div class="fg" style="margin:0"><label style="font-size:12px">2. Penyesuaian Rencana Aksi / Realokasi Anggaran (APBD-P)</label><textarea id="lkjLkeRealokasi" rows="2" placeholder="Contoh: Pergeseran anggaran pada APBD-P untuk mendukung subkegiatan prioritas...">${escapeHtml(pem.penyesuaian_renaksi_anggaran || '')}</textarea></div>
+            <div class="fg" style="margin:0"><label style="font-size:12px">3. Tindak Lanjut Rekomendasi LHE SAKIP Tahun Sebelumnya</label><textarea id="lkjLkeLhe" rows="2" placeholder="Contoh: Perbaikan definisi operasional IKU & publikasi LKjIP pada laman resmi...">${escapeHtml(pem.tindak_lanjut_lhe || '')}</textarea></div>
+            <div class="fg" style="margin:0"><label style="font-size:12px">4. Inovasi Layanan / Perubahan Budaya Kinerja &amp; Prestasi OPD</label><textarea id="lkjLkeInovasi" rows="2" placeholder="Contoh: Implementasi dashboard kinerja EKA TITAH, penghargaan pelayanan publik...">${escapeHtml(pem.inovasi_prestasi || '')}</textarea></div>
+          </div>
+        </div>
+
+        <div style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            <div style="font-weight:800;color:var(--navy-deep)"><i class="fa-solid fa-list-check"></i> Checklist Reviu Mandiri (23 Butir — Anak Lampiran III/2-2 PermenPAN-RB 53/2014)</div>
+            <button class="btn btn-line btn-sm" onclick="lkjipAutoCheckReviu()"><i class="fa-solid fa-bolt"></i> Evaluasi Otomatis Kelengkapan</button>
+          </div>
+          ${groups.map(g => `
+            <div style="font-weight:700;font-size:12.5px;color:var(--idds-primary);margin:10px 0 6px">${escapeHtml(g)}</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:6px">
+              ${LKJIP_REVIU_ITEMS.filter(x => x.grp === g).map(it => `
+                <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;background:var(--bg);padding:8px 10px;border-radius:8px;cursor:pointer;border:1px solid ${chk[it.id]?'#bbf7d0':'var(--line)'}">
+                  <input type="checkbox" class="lkj-reviu-cb" data-rid="${it.id}" ${chk[it.id]?'checked':''} onchange="captureLkjipDomToState();renderLkjipSummary((state.workspace.sasaran||[]).filter(r=>r.level==='Indikator').map(i=>lkjipCalcMetrics(i,lkjipState.tahun)))" style="margin-top:2px">
+                  <span><b>[${it.id}]</b> ${escapeHtml(it.text)}</span>
+                </label>
+              `).join('')}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function lkjipAutoCheckReviu(){
+      captureLkjipDomToState();
+      const d = lkjipState.dok;
+      const th = lkjipState.tahun;
+      const indList = ((state.workspace && state.workspace.sasaran) || []).filter(r => r.level === 'Indikator');
+      const metrics = indList.map(ind => lkjipCalcMetrics(ind, th));
+      const c = d.checklist_reviu || {};
+      c.F1 = Boolean(d.isu_strategis && d.isu_strategis.trim());
+      c.F2 = indList.length > 0;
+      c.F3 = metrics.some(m => m.capaianPct !== null);
+      c.F4 = Array.isArray(d.lampiran) && d.lampiran.length > 0;
+      c.F5 = Boolean(d.rtl_bab4 && d.rtl_bab4.trim());
+      c.F6 = metrics.some(m => m.paguFinal > 0);
+      c.S1 = indList.length > 0;
+      c.S2 = indList.length > 0;
+      c.S4 = indList.length > 0;
+      c.S5 = ((state.workspace && state.workspace.iku) || []).length > 0;
+      c.S7 = metrics.some(m => m.saved && m.saved.narasi_perbandingan);
+      d.checklist_reviu = c;
+      renderLkjip(false);
+    }
+
+    async function saveLkjipAllUi(){
+      captureLkjipDomToState();
+      const th = lkjipState.tahun || lkjipPopulateTahun();
+      const d = lkjipState.dok;
+      const dokPayload = {
+        isu_strategis: d.isu_strategis || '',
+        profil_sdm_json: JSON.stringify(d.profil_sdm || {}),
+        profil_sarpras: d.profil_sarpras || '',
+        bagan_sotk_url: d.bagan_sotk_url || '',
+        kata_pengantar: d.kata_pengantar || '',
+        ringkasan_eksekutif: d.ringkasan_eksekutif || '',
+        kesimpulan_bab4: d.kesimpulan_bab4 || '',
+        rtl_bab4: d.rtl_bab4 || '',
+        pemanfaatan_lke_json: JSON.stringify(d.pemanfaatan_lke || {}),
+        lampiran_json: JSON.stringify(d.lampiran || []),
+        checklist_reviu_json: JSON.stringify(d.checklist_reviu || {}),
+        status_dokumen: d.status_dokumen || 'Draft'
+      };
+      const items = Object.values(lkjipState.analisis || {}).filter(x => x && x.kode_indikator);
+
+      await withBtnLock('btnSaveLkjip', async () => {
+        try {
+          const r1 = await callApi({
+            action: 'saveLkjipDokumen',
+            id_opd: state.currentOpd.id_opd,
+            token: state.currentOpd.token,
+            tahun: th,
+            payload: JSON.stringify(dokPayload)
+          });
+          if(!r1.success){ if(r1.session_expired){ doLogout(true); return; } throw new Error(r1.message); }
+          if(items.length){
+            const r2 = await callApi({
+              action: 'saveLkjipAnalisis',
+              id_opd: state.currentOpd.id_opd,
+              token: state.currentOpd.token,
+              tahun: th,
+              payload: JSON.stringify({ items })
+            });
+            if(!r2.success) throw new Error(r2.message);
+          }
+          alert('Seluruh data LKjIP Tahun ' + th + ' berhasil disimpan ke Google Sheets!');
+        } catch(e){
+          alert('Gagal menyimpan LKjIP: ' + e.message);
+        }
+      });
+    }
+
+    async function lkjipSyncPatuhdiri(){
+      captureLkjipDomToState();
+      const th = lkjipState.tahun || lkjipPopulateTahun();
+      await withBtnLock('btnSyncPatuhdiri', async () => {
+        try {
+          const r = await callApi({
+            action: 'syncPatuhdiriLinks',
+            id_opd: state.currentOpd.id_opd,
+            token: state.currentOpd.token,
+            tahun: th
+          });
+          if(!r.success){ if(r.session_expired){ doLogout(true); return; } throw new Error(r.message); }
+          const docs = r.docs || [];
+          if(!docs.length){ alert(r.message || 'Belum ada dokumen di Patuhdiri untuk tahun ' + th); return; }
+          const cur = Array.isArray(lkjipState.dok.lampiran) ? lkjipState.dok.lampiran : [];
+          let added = 0;
+          docs.forEach(doc => {
+            if(!cur.some(x => x.url === doc.link_gdrive)){
+              cur.push({
+                nama: doc.nama_dokumen || doc.kode_dokumen,
+                jenis: doc.kategori || 'SAKIP',
+                url: doc.link_gdrive,
+                sumber: 'Patuhdiri',
+                status_verifikasi: doc.status_verifikasi || ''
+              });
+              added++;
+            }
+          });
+          lkjipState.dok.lampiran = cur;
+          renderLkjip(false);
+          alert(`Sinkronisasi Patuhdiri berhasil! ${added} tautan dokumen baru ditambahkan (total ${docs.length} ditemukan). Jangan lupa klik Simpan LKjIP.`);
+        } catch(e){
+          alert('Sinkronisasi Patuhdiri gagal: ' + e.message);
+        }
+      });
+    }
+
+    function lkjipAddManualLampiran(){
+      captureLkjipDomToState();
+      const nama = prompt('Nama Dokumen Lampiran (misal: Perjanjian Kinerja Murni 2025):');
+      if(!nama) return;
+      const url = prompt('Tempel Link Google Drive dokumen:');
+      if(!url) return;
+      lkjipState.dok.lampiran = lkjipState.dok.lampiran || [];
+      lkjipState.dok.lampiran.push({ nama: nama.trim(), jenis: 'Lampiran', url: url.trim(), sumber: 'Link Manual' });
+      renderLkjip(false);
+    }
+
+    function lkjipDelLampiran(idx){
+      captureLkjipDomToState();
+      if(!Array.isArray(lkjipState.dok.lampiran)) return;
+      lkjipState.dok.lampiran.splice(idx, 1);
+      renderLkjip(false);
+    }
+
+    function lkjipReadFileAsBase64(file){
+      return new Promise((resolve, reject) => {
+        const rd = new FileReader();
+        rd.onload = () => resolve(rd.result);
+        rd.onerror = () => reject(new Error('Gagal membaca file.'));
+        rd.readAsDataURL(file);
+      });
+    }
+
+    async function lkjipUploadFileToDrive(file, category){
+      if(file.size > 10 * 1024 * 1024) throw new Error('Ukuran file > 10 MB. Gunakan opsi Tempel Link Drive.');
+      const b64 = await lkjipReadFileAsBase64(file);
+      const r = await callApi({
+        action: 'uploadLkjipFile',
+        id_opd: state.currentOpd.id_opd,
+        token: state.currentOpd.token,
+        tahun: lkjipState.tahun || lkjipPopulateTahun(),
+        file_name: file.name,
+        mime_type: file.type || 'application/octet-stream',
+        base64_data: b64,
+        category: category || 'LAMPIRAN'
+      });
+      if(!r.success) throw new Error(r.message);
+      return r;
+    }
+
+    async function lkjipUploadBagan(inp){
+      const file = inp.files && inp.files[0];
+      if(!file) return;
+      try {
+        const r = await lkjipUploadFileToDrive(file, 'BAGAN_SOTK');
+        lkjipState.dok.bagan_sotk_url = r.direct_img_url || r.url;
+        const el = document.getElementById('lkjBaganUrl');
+        if(el) el.value = lkjipState.dok.bagan_sotk_url;
+        alert('Bagan SOTK berhasil diunggah ke Google Drive!');
+      } catch(e){ alert('Upload gagal: ' + e.message); }
+      inp.value = '';
+    }
+
+    async function lkjipUploadLampiran(inp){
+      const file = inp.files && inp.files[0];
+      if(!file) return;
+      captureLkjipDomToState();
+      try {
+        const r = await lkjipUploadFileToDrive(file, 'LAMPIRAN');
+        lkjipState.dok.lampiran = lkjipState.dok.lampiran || [];
+        lkjipState.dok.lampiran.push({ nama: file.name, jenis: 'Lampiran', url: r.url, sumber: 'Upload Drive' });
+        renderLkjip(false);
+        alert('File ' + file.name + ' berhasil diunggah ke Drive & ditambahkan ke daftar lampiran!');
+      } catch(e){ alert('Upload gagal: ' + e.message); }
+      inp.value = '';
+    }
+
+    function lkjipLoadScriptOnce(src){
+      return new Promise((resolve, reject) => {
+        if(document.querySelector(`script[src="${src}"]`)){ resolve(); return; }
+        const s = document.createElement('script');
+        s.src = src; s.onload = resolve; s.onerror = () => reject(new Error('Gagal memuat pustaka ' + src));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function lkjipExtractClientFile(inp, docType){
+      const file = inp.files && inp.files[0];
+      if(!file) return;
+      captureLkjipDomToState();
+      try {
+        let text = '';
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        if(ext === 'txt' || ext === 'csv'){
+          text = await file.text();
+        } else if(ext === 'pdf'){
+          await lkjipLoadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const buf = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          const maxP = Math.min(pdf.numPages, 45);
+          for(let i = 1; i <= maxP; i++){
+            const page = await pdf.getPage(i);
+            const tc = await page.getTextContent();
+            text += '\n' + tc.items.map(it => it.str).join(' ');
+          }
+        } else if(ext === 'docx'){
+          await lkjipLoadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');
+          const buf = await file.arrayBuffer();
+          const res = await mammoth.extractRawText({ arrayBuffer: buf });
+          text = res.value || '';
+        } else if(ext === 'xlsx' || ext === 'xls'){
+          await lkjipLoadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(buf, { type: 'array' });
+          wb.SheetNames.slice(0, 3).forEach(sn => {
+            text += '\n=== ' + sn + ' ===\n' + XLSX.utils.sheet_to_csv(wb.Sheets[sn]);
+          });
+        }
+        if(!text.trim()) throw new Error('File tidak memiliki teks yang bisa dibaca (jika PDF hasil scan gambar, silakan ketik ringkas secara manual).');
+
+        const indList = ((state.workspace && state.workspace.sasaran) || []).filter(r => r.level === 'Indikator')
+          .map(i => ({ kode: i.kode, indikator: i.indikator, satuan: i.satuan }));
+        const r = await callApi({
+          action: 'generateLkjipAi',
+          id_opd: state.currentOpd.id_opd,
+          token: state.currentOpd.token,
+          tahun: lkjipState.tahun || lkjipPopulateTahun(),
+          mode: 'ekstrak_dokumen',
+          payload: JSON.stringify({ doc_type: docType, raw_text: text.substring(0, 22000), indikators: indList })
+        });
+        if(!r.success) throw new Error(r.message);
+
+        if(docType === 'profil_sdm' && r.data){
+          lkjipState.dok.profil_sdm = Object.assign(lkjipState.dok.profil_sdm || {}, r.data);
+          if(r.data.sarpras_ringkas) lkjipState.dok.profil_sarpras = r.data.sarpras_ringkas;
+        } else if(docType === 'lkjip_lama' && r.data && Array.isArray(r.data.items)){
+          r.data.items.forEach(it => {
+            const ki = String(it.kode_indikator || '');
+            if(!ki) return;
+            const cur = lkjipState.analisis[ki] || { kode_indikator: ki };
+            const h = Object.assign(lkjipSafeJson(cur.hist_json, {}), it.hist || {});
+            cur.hist_json = JSON.stringify(h);
+            lkjipState.analisis[ki] = cur;
+          });
+        }
+        renderLkjip(false);
+        alert(r.message || 'Ekstraksi dokumen selesai!');
+      } catch(e){
+        alert('Gagal mengekstrak dokumen: ' + e.message);
+      }
+      inp.value = '';
+    }
+
+    async function lkjipCariStandarNasional(kodeInd){
+      captureLkjipDomToState();
+      const ind = ((state.workspace && state.workspace.sasaran) || []).find(r => r.level === 'Indikator' && String(r.kode) === String(kodeInd));
+      if(!ind) return;
+      const btnId = 'btnStd_' + String(kodeInd).replace(/[^a-zA-Z0-9]/g,'_');
+      await withBtnLock(btnId, async () => {
+        try {
+          const r = await callApi({
+            action: 'generateLkjipAi',
+            id_opd: state.currentOpd.id_opd,
+            token: state.currentOpd.token,
+            tahun: lkjipState.tahun || lkjipPopulateTahun(),
+            mode: 'cari_standar_nasional',
+            payload: JSON.stringify({ indikator: ind.indikator, satuan: ind.satuan })
+          });
+          if(!r.success){ if(r.session_expired){ doLogout(true); return; } throw new Error(r.message); }
+          const d = r.data || {};
+          const cur = lkjipState.analisis[String(kodeInd)] || { kode_indikator: String(kodeInd) };
+          cur.pembanding_json = JSON.stringify({
+            ada_standar: Boolean(d.ada_standar),
+            prov_val: d.prov_val || '',
+            nas_val: d.nas_val || '',
+            sumber: [d.sumber, d.tahun].filter(Boolean).join(' ')
+          });
+          lkjipState.analisis[String(kodeInd)] = cur;
+          renderLkjip(false);
+          alert((r.message || 'Selesai.') + (d.catatan ? '\n\nCatatan AI: ' + d.catatan : ''));
+        } catch(e){
+          alert('Pencarian standar nasional gagal: ' + e.message);
+        }
+      });
+    }
+
+    async function lkjipGenAnalisisAi(kodeInd){
+      captureLkjipDomToState();
+      const th = lkjipState.tahun || lkjipPopulateTahun();
+      const ind = ((state.workspace && state.workspace.sasaran) || []).find(r => r.level === 'Indikator' && String(r.kode) === String(kodeInd));
+      if(!ind) return;
+      const m = lkjipCalcMetrics(ind, th);
+      const btnId = 'btnGenAn_' + String(kodeInd).replace(/[^a-zA-Z0-9]/g,'_');
+      const histText = Object.entries(m.hist || {}).filter(([,v]) => v).map(([y,v]) => `${y}: ${v}`).join(', ');
+      const pemText = (m.pembanding && (m.pembanding.prov_val || m.pembanding.nas_val))
+        ? `Provinsi Riau: ${m.pembanding.prov_val || '-'}, Nasional: ${m.pembanding.nas_val || '-'} (Sumber: ${m.pembanding.sumber || '-'})`
+        : 'Tidak/belum tersedia standar nasional';
+
+      await withBtnLock(btnId, async () => {
+        try {
+          const r = await callApi({
+            action: 'generateLkjipAi',
+            id_opd: state.currentOpd.id_opd,
+            token: state.currentOpd.token,
+            tahun: th,
+            mode: 'analisis_sasaran',
+            payload: JSON.stringify({
+              item: {
+                sasaran: m.sasaran,
+                indikator: m.indikator,
+                satuan: m.satuan,
+                polaritas: m.polaritas,
+                status_data: m.statusData,
+                target_tahun: m.targetStr,
+                realisasi_tahun: m.realStr,
+                capaian_persen: m.capaianPct !== null ? lkjipFmtNum(m.capaianPct) : '-',
+                predikat: m.predikat,
+                historis_text: histText || 'Belum ada data historis',
+                target_renstra_akhir: m.target2029Str || '-',
+                progres_renstra_persen: m.progresRenstraPct !== null ? lkjipFmtNum(m.progresRenstraPct) : '-',
+                pembanding_text: pemText,
+                pagu_rp: Math.round(m.paguFinal || 0).toLocaleString('id-ID'),
+                realisasi_rp: Math.round(m.realAngFinal || 0).toLocaleString('id-ID'),
+                serapan_persen: lkjipFmtNum(m.serapanPct),
+                efisiensi_status: m.effStatus,
+                efisiensi_ket: m.effKet,
+                program_monev_text: m.progLines.join('\n') || (m.hambatanSasaran ? 'Hambatan: ' + m.hambatanSasaran : '-'),
+                fakta_lapangan: (m.saved && m.saved.fakta_lapangan) || ''
+              }
+            })
+          });
+          if(!r.success){ if(r.session_expired){ doLogout(true); return; } throw new Error(r.message); }
+          const cur = lkjipState.analisis[String(kodeInd)] || { kode_indikator: String(kodeInd) };
+          if(r.data){
+            cur.narasi_perbandingan = r.data.narasi_perbandingan || cur.narasi_perbandingan || '';
+            cur.narasi_penyebab_solusi = r.data.narasi_penyebab_solusi || cur.narasi_penyebab_solusi || '';
+            cur.narasi_efisiensi = r.data.narasi_efisiensi || cur.narasi_efisiensi || '';
+            cur.narasi_program = r.data.narasi_program || cur.narasi_program || '';
+          }
+          lkjipState.analisis[String(kodeInd)] = cur;
+          renderLkjip(false);
+          alert(r.message || 'Narasi 7 poin analisis berhasil disusun AI!');
+        } catch(e){
+          alert('Gagal menyusun analisis AI: ' + e.message);
+        }
+      });
+    }
+
+    async function lkjipGenRingkasanPenutupAi(){
+      captureLkjipDomToState();
+      const th = lkjipState.tahun || lkjipPopulateTahun();
+      const indList = ((state.workspace && state.workspace.sasaran) || []).filter(r => r.level === 'Indikator');
+      const metrics = indList.map(ind => lkjipCalcMetrics(ind, th));
+      const totPagu = metrics.reduce((a,b) => a + (b.paguFinal || 0), 0);
+      const totReal = metrics.reduce((a,b) => a + (b.realAngFinal || 0), 0);
+      const serapan = totPagu > 0 ? (totReal / totPagu) * 100 : 0;
+      const summaryCtx = [
+        `Total Indikator: ${metrics.length} | Sangat Berhasil: ${metrics.filter(m=>m.predikat==='Sangat Berhasil').length}, Berhasil: ${metrics.filter(m=>m.predikat==='Berhasil').length}, Cukup: ${metrics.filter(m=>m.predikat==='Cukup Berhasil').length}, Kurang: ${metrics.filter(m=>m.predikat==='Kurang Berhasil').length}`,
+        `Total Pagu: ${lkjipFmtRp(totPagu)} | Realisasi LRA: ${lkjipFmtRp(totReal)} (${lkjipFmtNum(serapan)}%)`,
+        'Rincian Indikator:',
+        ...metrics.map(m => `- [${m.kode}] ${m.indikator}: Target ${m.targetStr||'-'}, Realisasi ${m.realStr||'-'}, Capaian ${m.capaianPct!==null?lkjipFmtNum(m.capaianPct)+'%':'-'} (${m.predikat}), Efisiensi: ${m.effStatus}`)
+      ].join('\n');
+
+      const btnId = lkjipViewMode === 'profil' ? 'btnLkjGenIsu' : 'btnGenRingkasanPenutup';
+      await withBtnLock(btnId, async () => {
+        try {
+          const r = await callApi({
+            action: 'generateLkjipAi',
+            id_opd: state.currentOpd.id_opd,
+            token: state.currentOpd.token,
+            tahun: th,
+            mode: 'ringkasan_penutup',
+            payload: JSON.stringify({ summary_context: summaryCtx })
+          });
+          if(!r.success){ if(r.session_expired){ doLogout(true); return; } throw new Error(r.message); }
+          if(r.data){
+            if(r.data.kata_pengantar) lkjipState.dok.kata_pengantar = r.data.kata_pengantar;
+            if(r.data.ringkasan_eksekutif) lkjipState.dok.ringkasan_eksekutif = r.data.ringkasan_eksekutif;
+            if(r.data.isu_strategis && !lkjipState.dok.isu_strategis) lkjipState.dok.isu_strategis = r.data.isu_strategis;
+            if(r.data.kesimpulan_bab4) lkjipState.dok.kesimpulan_bab4 = r.data.kesimpulan_bab4;
+            if(r.data.rtl_bab4) lkjipState.dok.rtl_bab4 = r.data.rtl_bab4;
+          }
+          renderLkjip(false);
+          alert(r.message || 'Narasi strategis berhasil disusun AI!');
+        } catch(e){
+          alert('Gagal menyusun narasi AI: ' + e.message);
+        }
+      });
+    }
+
+    function lkjipBuildTrendSvg(m, th){
+      const yNum = Number(th) || 2025;
+      const pts = [];
+      [yNum-3, yNum-2, yNum-1].forEach(y => {
+        const v = lkjipParseNum(m.hist && m.hist[String(y)]);
+        if(v !== null) pts.push({ lbl: String(y), val: v });
+      });
+      if(m.rNum !== null) pts.push({ lbl: String(th), val: m.rNum });
+      if(pts.length < 2) return '';
+      const maxV = Math.max(...pts.map(p => p.val), 1);
+      const W = 420, H = 120, pad = 28;
+      const barW = Math.min(48, Math.floor((W - pad * 2) / pts.length) - 16);
+      const step = (W - pad * 2) / pts.length;
+      const bars = pts.map((p, i) => {
+        const bh = Math.max(6, Math.round((p.val / maxV) * (H - 42)));
+        const x = Math.round(pad + i * step + (step - barW) / 2);
+        const y = H - 22 - bh;
+        const fill = i === pts.length - 1 ? '#1B365D' : '#64748B';
+        return `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="3" fill="${fill}"/>
+                <text x="${x + barW/2}" y="${y - 4}" text-anchor="middle" font-size="10" font-weight="bold" fill="#1A1A1A">${lkjipFmtNum(p.val)}</text>
+                <text x="${x + barW/2}" y="${H - 6}" text-anchor="middle" font-size="10" fill="#475569">${p.lbl}</text>`;
+      }).join('');
+      return `<div style="margin:6pt 0"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;border:1px solid #E2E8F0;border-radius:6px;background:#F8FAFC">${bars}</svg></div>`;
+    }
+
+    function lkjipFmtParagraphs(txt){
+      if(!txt) return '<p style="text-align:justify;color:#64748B;font-style:italic">Belum diisi.</p>';
+      return String(txt).split(/\n\s*\n/).map(p => `<p style="text-align:justify;margin:0 0 6pt 0;line-height:1.45">${escapeHtml(p).replace(/\n/g,'<br>')}</p>`).join('');
+    }
+
+    function renderLkjipDocumentHtml(isWord){
+      captureLkjipDomToState();
+      const E = escapeHtml;
+      const NAVY = '#1B365D';
+      const th = lkjipState.tahun || lkjipPopulateTahun();
+      const d = lkjipState.dok || lkjipDefaultDok(th);
+      const sdm = d.profil_sdm || {};
+      const pem = d.pemanfaatan_lke || {};
+      const w = state.workspace || {};
+      const info = w.infoOpd || {};
+      const opdNama = state.currentOpd ? state.currentOpd.nama_opd : 'PERANGKAT DAERAH';
+      const indList = (w.sasaran || []).filter(r => r.level === 'Indikator');
+      const metrics = indList.map(ind => lkjipCalcMetrics(ind, th));
+      const yNum = Number(th) || 2025;
+      const histYears = [yNum-3, yNum-2, yNum-1];
+      const pb = `<div style="page-break-before:always;mso-special-character:line-break"></div>`;
+
+      const totPagu = metrics.reduce((a,b) => a + (b.paguFinal || 0), 0);
+      const totReal = metrics.reduce((a,b) => a + (b.realAngFinal || 0), 0);
+      const totSerapan = totPagu > 0 ? (totReal / totPagu) * 100 : 0;
+
+      const logoUrl = new URL('logo inhu kecil.png', window.location.href).href;
+
+      const bab3AnalisisHtml = metrics.map((m, idx) => {
+        const s = m.saved || {};
+        return `
+          <div style="margin:12pt 0 10pt 0">
+            <p style="font-weight:bold;color:${NAVY};margin:0 0 4pt 0;font-size:11pt">3.2.${idx+1}. Sasaran: ${E(m.sasaran)}</p>
+            <p style="margin:0 0 5pt 0;font-size:10.5pt"><b>Indikator Kinerja (IKU):</b> ${E(m.indikator)} (${E(m.satuan)}) &middot; <i>Polaritas: ${E(m.polaritas)}</i> &middot; <i>Status Data: ${E(m.statusData)}</i></p>
+            <table class="exec-tbl" width="100%" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;font-size:${isWord?'9pt':'11.5px'};margin-bottom:6pt">
+              <thead>
+                <tr style="background:${NAVY};color:#FFFFFF">
+                  ${histYears.map(y => `<th style="border:1px solid #CBD5E1;padding:4pt;text-align:center">Real ${y}</th>`).join('')}
+                  <th style="border:1px solid #CBD5E1;padding:4pt;text-align:center">Target ${E(th)}</th>
+                  <th style="border:1px solid #CBD5E1;padding:4pt;text-align:center">Realisasi ${E(th)}</th>
+                  <th style="border:1px solid #CBD5E1;padding:4pt;text-align:center">Capaian (%)</th>
+                  <th style="border:1px solid #CBD5E1;padding:4pt;text-align:center">Target 2029</th>
+                  <th style="border:1px solid #CBD5E1;padding:4pt;text-align:center">Progres Renstra</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  ${histYears.map(y => `<td style="border:1px solid #CBD5E1;padding:4pt;text-align:center">${E(m.hist[String(y)] || '-')}</td>`).join('')}
+                  <td style="border:1px solid #CBD5E1;padding:4pt;text-align:center;font-weight:bold">${E(m.targetStr || '-')}</td>
+                  <td style="border:1px solid #CBD5E1;padding:4pt;text-align:center;font-weight:bold">${E(m.realStr || '-')}</td>
+                  <td style="border:1px solid #CBD5E1;padding:4pt;text-align:center;font-weight:bold">${m.capaianPct!==null?lkjipFmtNum(m.capaianPct)+'%':'-'}<br><span style="font-weight:normal;font-size:8.5pt">(${E(m.predikat)})</span></td>
+                  <td style="border:1px solid #CBD5E1;padding:4pt;text-align:center">${E(m.target2029Str || '-')}</td>
+                  <td style="border:1px solid #CBD5E1;padding:4pt;text-align:center">${m.progresRenstraPct!==null?lkjipFmtNum(m.progresRenstraPct)+'%':'-'}</td>
+                </tr>
+              </tbody>
+            </table>
+            ${!isWord ? lkjipBuildTrendSvg(m, th) : ''}
+            ${(m.pembanding && (m.pembanding.prov_val || m.pembanding.nas_val)) ? `<p style="font-size:10pt;margin:0 0 5pt 0"><b>Perbandingan Standar Pembanding:</b> Provinsi Riau: <b>${E(m.pembanding.prov_val || '-')}</b> | Nasional: <b>${E(m.pembanding.nas_val || '-')}</b> <i>(Sumber: ${E(m.pembanding.sumber || '-')})</i>.</p>` : ''}
+            <p style="font-weight:bold;margin:5pt 0 2pt 0;font-size:10pt">a. Analisis Perbandingan &amp; Tren Capaian:</p>
+            ${lkjipFmtParagraphs(s.narasi_perbandingan)}
+            <p style="font-weight:bold;margin:5pt 0 2pt 0;font-size:10pt">b. Penyebab Keberhasilan/Kegagalan &amp; Alternatif Solusi:</p>
+            ${lkjipFmtParagraphs(s.narasi_penyebab_solusi)}
+            <p style="font-weight:bold;margin:5pt 0 2pt 0;font-size:10pt">c. Efisiensi Penggunaan Sumber Daya:</p>
+            ${lkjipFmtParagraphs(s.narasi_efisiensi || m.effKet)}
+            <p style="font-weight:bold;margin:5pt 0 2pt 0;font-size:10pt">d. Analisis Program/Kegiatan Pendukung:</p>
+            ${lkjipFmtParagraphs(s.narasi_program || (m.progLines.length ? m.progLines.join('\n') : ''))}
+          </div>
+        `;
+      }).join('');
+
+      const fullHtml = `
+        <!-- COVER -->
+        <table width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;text-align:center;margin-top:30pt">
+          <tr><td style="padding:10pt 0"><img src="${logoUrl}" width="92" height="110" style="width:92px;height:auto" alt="Logo Indragiri Hulu"></td></tr>
+          <tr><td style="font-size:13pt;font-weight:bold;color:${NAVY};letter-spacing:1px;padding-top:16pt">PEMERINTAH KABUPATEN INDRAGIRI HULU</td></tr>
+          <tr><td style="font-size:15pt;font-weight:bold;color:#111;padding-top:6pt">${E(opdNama.toUpperCase())}</td></tr>
+          <tr><td style="padding:28pt 0"><div style="border-top:3px solid ${NAVY};border-bottom:1px solid #CBD5E1;padding:18pt 8pt"><div style="font-size:20pt;font-weight:bold;color:${NAVY}">LAPORAN KINERJA INSTANSI PEMERINTAH</div><div style="font-size:16pt;font-weight:bold;color:#334155;margin-top:6pt">(LKjIP) TAHUN ${E(th)}</div></div></td></tr>
+          <tr><td style="font-size:10.5pt;color:#475569;padding-top:80pt">Disusun Berdasarkan Peraturan Presiden Nomor 29 Tahun 2014<br>dan Peraturan Menteri PANRB Nomor 53 Tahun 2014 &amp; Nomor 88 Tahun 2021</td></tr>
+          <tr><td style="font-size:12pt;font-weight:bold;color:${NAVY};padding-top:26pt">RENGAT — ${Number(th)+1}</td></tr>
+        </table>
+
+        ${pb}
+        <h2 style="text-align:center;color:${NAVY};font-size:14pt;margin:0 0 12pt 0">KATA PENGANTAR</h2>
+        ${lkjipFmtParagraphs(d.kata_pengantar)}
+
+        ${pb}
+        <h2 style="text-align:center;color:${NAVY};font-size:14pt;margin:0 0 12pt 0">RINGKASAN EKSEKUTIF</h2>
+        ${lkjipFmtParagraphs(d.ringkasan_eksekutif)}
+
+        ${pb}
+        <h2 style="text-align:center;color:${NAVY};font-size:14pt;margin:0 0 4pt 0">BAB I<br>PENDAHULUAN</h2>
+        <p style="font-weight:bold;color:${NAVY};margin:12pt 0 4pt 0">1.1. Latar Belakang &amp; Dasar Hukum</p>
+        <p style="text-align:justify;margin:0 0 6pt 0;line-height:1.45">Penyusunan Laporan Kinerja Instansi Pemerintah (LKjIP) ${E(opdNama)} Kabupaten Indragiri Hulu Tahun ${E(th)} merupakan perwujudan akuntabilitas pelaksanaan tugas, fungsi, dan penggunaan anggaran daerah sesuai amanat PP Nomor 8 Tahun 2006, Perpres Nomor 29 Tahun 2014 tentang SAKIP, PermenPAN-RB Nomor 53 Tahun 2014, serta PermenPAN-RB Nomor 88 &amp; 89 Tahun 2021.</p>
+        <p style="font-weight:bold;color:${NAVY};margin:10pt 0 4pt 0">1.2. Kedudukan, Tugas Pokok, Fungsi &amp; Sumber Daya Organisasi</p>
+        <p style="text-align:justify;margin:0 0 4pt 0;line-height:1.45"><b>Dasar SOTK:</b> ${E(info.perbup_sotk || '-')}<br><b>Kedudukan:</b> ${E(info.kedudukan_opd || '-')}<br><b>Tugas Pokok:</b> ${E(info.tugas_pokok || '-')}</p>
+        ${info.fungsi_opd ? `<p style="text-align:justify;margin:0 0 6pt 0;line-height:1.45"><b>Fungsi:</b><br>${E(info.fungsi_opd).replace(/\n/g,'<br>')}</p>` : ''}
+        <p style="margin:6pt 0 4pt 0"><b>Profil Sumber Daya Manusia (ASN):</b> Total <b>${sdm.total_asn||0}</b> orang (PNS: ${sdm.pns||0}, PPPK: ${sdm.pppk||0}, Non-ASN: ${sdm.non_asn||0} | Gol. IV: ${sdm.gol_iv||0}, Gol. III: ${sdm.gol_iii||0}, Gol. II: ${sdm.gol_ii||0}, Gol. I: ${sdm.gol_i||0} | S2/S3: ${sdm.s2_s3||0}, S1/D4: ${sdm.s1_d4||0}, D3: ${sdm.d3||0}, SMA/Sederajat: ${sdm.sma_kebawah||0}).</p>
+        ${d.profil_sarpras ? `<p style="text-align:justify;margin:0 0 6pt 0;line-height:1.45"><b>Sarana &amp; Prasarana:</b> ${E(d.profil_sarpras)}</p>` : ''}
+        ${d.bagan_sotk_url ? `<p style="margin:6pt 0"><b>Bagan Struktur Organisasi:</b> <a href="${E(d.bagan_sotk_url)}" target="_blank">${E(d.bagan_sotk_url)}</a></p>` : ''}
+        <p style="font-weight:bold;color:${NAVY};margin:10pt 0 4pt 0">1.3. Permasalahan Utama (Isu Strategis)</p>
+        ${lkjipFmtParagraphs(d.isu_strategis)}
+
+        ${pb}
+        <h2 style="text-align:center;color:${NAVY};font-size:14pt;margin:0 0 10pt 0">BAB II<br>PERENCANAAN KINERJA</h2>
+        <p style="text-align:justify;margin:0 0 6pt 0;line-height:1.45">Perencanaan kinerja ${E(opdNama)} Tahun ${E(th)} mengacu pada Perda Kabupaten Indragiri Hulu Nomor 3 Tahun 2025 tentang RPJMD 2025–2029, Renstra Perangkat Daerah 2025–2029, Indikator Kinerja Utama (IKU), serta Perjanjian Kinerja (PK) Tahun ${E(th)} sebagai berikut:</p>
+        <table class="exec-tbl" width="100%" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;font-size:${isWord?'9.5pt':'12px'}">
+          <thead>
+            <tr style="background:${NAVY};color:#FFFFFF">
+              <th style="border:1px solid #CBD5E1;padding:5pt;width:5%">No</th>
+              <th style="border:1px solid #CBD5E1;padding:5pt;width:30%;text-align:left">Sasaran Strategis</th>
+              <th style="border:1px solid #CBD5E1;padding:5pt;width:35%;text-align:left">Indikator Kinerja Utama (IKU)</th>
+              <th style="border:1px solid #CBD5E1;padding:5pt;width:12%">Satuan</th>
+              <th style="border:1px solid #CBD5E1;padding:5pt;width:18%">Target PK ${E(th)}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${metrics.map((m,i) => `<tr>
+              <td style="border:1px solid #CBD5E1;padding:4pt;text-align:center">${i+1}</td>
+              <td style="border:1px solid #CBD5E1;padding:4pt">${E(m.sasaran)}</td>
+              <td style="border:1px solid #CBD5E1;padding:4pt">${E(m.indikator)}</td>
+              <td style="border:1px solid #CBD5E1;padding:4pt;text-align:center">${E(m.satuan)}</td>
+              <td style="border:1px solid #CBD5E1;padding:4pt;text-align:center;font-weight:bold">${E(m.targetStr || '-')}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+
+        ${pb}
+        <h2 style="text-align:center;color:${NAVY};font-size:14pt;margin:0 0 10pt 0">BAB III<br>AKUNTABILITAS KINERJA</h2>
+        <p style="font-weight:bold;color:${NAVY};margin:8pt 0 4pt 0">3.1. Ringkasan Pengukuran Capaian Kinerja Tahun ${E(th)}</p>
+        <table class="exec-tbl" width="100%" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;font-size:${isWord?'9pt':'11.5px'};margin-bottom:10pt">
+          <thead>
+            <tr style="background:${NAVY};color:#FFFFFF">
+              <th style="border:1px solid #CBD5E1;padding:5pt;width:5%">No</th>
+              <th style="border:1px solid #CBD5E1;padding:5pt;text-align:left">Indikator Kinerja Utama</th>
+              <th style="border:1px solid #CBD5E1;padding:5pt;width:11%">Target</th>
+              <th style="border:1px solid #CBD5E1;padding:5pt;width:11%">Realisasi</th>
+              <th style="border:1px solid #CBD5E1;padding:5pt;width:12%">Capaian</th>
+              <th style="border:1px solid #CBD5E1;padding:5pt;width:16%">Predikat</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${metrics.map((m,i) => `<tr>
+              <td style="border:1px solid #CBD5E1;padding:4pt;text-align:center">${i+1}</td>
+              <td style="border:1px solid #CBD5E1;padding:4pt">${E(m.indikator)}</td>
+              <td style="border:1px solid #CBD5E1;padding:4pt;text-align:center">${E(m.targetStr || '-')}</td>
+              <td style="border:1px solid #CBD5E1;padding:4pt;text-align:center">${E(m.realStr || '-')}</td>
+              <td style="border:1px solid #CBD5E1;padding:4pt;text-align:center;font-weight:bold">${m.capaianPct!==null?lkjipFmtNum(m.capaianPct)+'%':'-'}</td>
+              <td style="border:1px solid #CBD5E1;padding:4pt;text-align:center">${E(m.predikat)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+
+        <p style="font-weight:bold;color:${NAVY};margin:10pt 0 4pt 0">3.2. Analisis Capaian Kinerja per Sasaran Strategis (7 Poin PermenPAN-RB 53/2014)</p>
+        ${bab3AnalisisHtml}
+
+        <p style="font-weight:bold;color:${NAVY};margin:14pt 0 4pt 0">3.3. Realisasi Anggaran &amp; Analisis Efisiensi Sumber Daya</p>
+        <table class="exec-tbl" width="100%" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;font-size:${isWord?'9pt':'11.5px'}">
+          <thead>
+            <tr style="background:${NAVY};color:#FFFFFF">
+              <th style="border:1px solid #CBD5E1;padding:5pt;text-align:left">Indikator Sasaran</th>
+              <th style="border:1px solid #CBD5E1;padding:5pt;text-align:right">Pagu Final</th>
+              <th style="border:1px solid #CBD5E1;padding:5pt;text-align:right">Realisasi LRA</th>
+              <th style="border:1px solid #CBD5E1;padding:5pt;text-align:center">% Serapan</th>
+              <th style="border:1px solid #CBD5E1;padding:5pt;text-align:center">% Kinerja</th>
+              <th style="border:1px solid #CBD5E1;padding:5pt;text-align:left">Status Efisiensi</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${metrics.map(m => `<tr>
+              <td style="border:1px solid #CBD5E1;padding:4pt">${E(m.indikator)}</td>
+              <td style="border:1px solid #CBD5E1;padding:4pt;text-align:right">${lkjipFmtRp(m.paguFinal)}</td>
+              <td style="border:1px solid #CBD5E1;padding:4pt;text-align:right">${lkjipFmtRp(m.realAngFinal)}</td>
+              <td style="border:1px solid #CBD5E1;padding:4pt;text-align:center">${lkjipFmtNum(m.serapanPct)}%</td>
+              <td style="border:1px solid #CBD5E1;padding:4pt;text-align:center">${m.capaianPct!==null?lkjipFmtNum(m.capaianPct)+'%':'-'}</td>
+              <td style="border:1px solid #CBD5E1;padding:4pt"><b>${E(m.effStatus)}</b> — ${E(m.effKet)}</td>
+            </tr>`).join('')}
+            <tr style="background:#EFF6FF;font-weight:bold">
+              <td style="border:1px solid #CBD5E1;padding:5pt">TOTAL ANGGARAN SASARAN</td>
+              <td style="border:1px solid #CBD5E1;padding:5pt;text-align:right">${lkjipFmtRp(totPagu)}</td>
+              <td style="border:1px solid #CBD5E1;padding:5pt;text-align:right">${lkjipFmtRp(totReal)}</td>
+              <td style="border:1px solid #CBD5E1;padding:5pt;text-align:center">${lkjipFmtNum(totSerapan)}%</td>
+              <td colspan="2" style="border:1px solid #CBD5E1;padding:5pt"></td>
+            </tr>
+          </tbody>
+        </table>
+
+        ${(pem.dialog_kinerja || pem.penyesuaian_renaksi_anggaran || pem.tindak_lanjut_lhe || pem.inovasi_prestasi) ? `
+          <p style="font-weight:bold;color:${NAVY};margin:12pt 0 4pt 0">3.4. Pemanfaatan Hasil Pengukuran &amp; Pelaporan Kinerja (LKE 3.c)</p>
+          <ul style="margin:0 0 8pt 16pt;line-height:1.45">
+            ${pem.dialog_kinerja ? `<li><b>Dialog Kinerja Pimpinan:</b> ${E(pem.dialog_kinerja)}</li>` : ''}
+            ${pem.penyesuaian_renaksi_anggaran ? `<li><b>Penyesuaian Rencana Aksi &amp; Anggaran:</b> ${E(pem.penyesuaian_renaksi_anggaran)}</li>` : ''}
+            ${pem.tindak_lanjut_lhe ? `<li><b>Tindak Lanjut LHE SAKIP:</b> ${E(pem.tindak_lanjut_lhe)}</li>` : ''}
+            ${pem.inovasi_prestasi ? `<li><b>Inovasi &amp; Budaya Kinerja:</b> ${E(pem.inovasi_prestasi)}</li>` : ''}
+          </ul>
+        ` : ''}
+
+        ${pb}
+        <h2 style="text-align:center;color:${NAVY};font-size:14pt;margin:0 0 10pt 0">BAB IV<br>PENUTUP</h2>
+        <p style="font-weight:bold;color:${NAVY};margin:8pt 0 4pt 0">4.1. Simpulan Umum</p>
+        ${lkjipFmtParagraphs(d.kesimpulan_bab4)}
+        <p style="font-weight:bold;color:${NAVY};margin:10pt 0 4pt 0">4.2. Langkah Perbaikan di Masa Mendatang</p>
+        ${lkjipFmtParagraphs(d.rtl_bab4)}
+
+        <table class="ttd" width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-top:24pt;page-break-inside:avoid">
+          <tr>
+            <td style="width:52%"></td>
+            <td style="width:48%;text-align:center">
+              Rengat, Februari ${Number(th)+1}<br>
+              <b>${E(info.kepala_jabatan || 'Kepala ' + opdNama)}</b><br><br><br><br>
+              <b><u>${E(info.kepala_nama || '........................................')}</u></b><br>
+              ${info.kepala_pangkat ? E(info.kepala_pangkat) + '<br>' : ''}
+              NIP. ${E(info.kepala_nip || '........................................')}
+            </td>
+          </tr>
+        </table>
+
+        ${(Array.isArray(d.lampiran) && d.lampiran.length) ? `
+          ${pb}
+          <h2 style="text-align:center;color:${NAVY};font-size:14pt;margin:0 0 10pt 0">DAFTAR LAMPIRAN</h2>
+          <ol style="line-height:1.6">
+            ${d.lampiran.map(l => `<li><b>${E(l.nama)}</b> (${E(l.sumber || 'Lampiran')}) — <a href="${E(l.url)}" target="_blank">${E(l.url)}</a></li>`).join('')}
+          </ol>
+        ` : ''}
+      `;
+
+      return isWord
+        ? `<div class="Section1">${fullHtml}</div>`
+        : `<div class="pk-doc-sheet" style="font-family:Cambria,Georgia,serif">${fullHtml}</div>`;
+    }
+
+    function openPreviewLkjip(){
+      setPrintPageStyle('portrait');
+      const opdNama = state.currentOpd ? state.currentOpd.nama_opd : 'OPD';
+      const th = lkjipState.tahun || lkjipPopulateTahun();
+      document.getElementById('previewTitle').textContent = 'LAPORAN KINERJA INSTANSI PEMERINTAH (LKjIP) TAHUN ' + th;
+      document.getElementById('previewOpd').textContent = opdNama.toUpperCase() + ' — KABUPATEN INDRAGIRI HULU';
+      document.getElementById('previewTableWrap').innerHTML = `<div style="padding:10px 0">${renderLkjipDocumentHtml(false)}</div>`;
+      showTteQrToolbar(false);
+      openModal('modalPreviewRencana');
+    }
+
+    function exportLkjipDocx(){
+      const opdNama = state.currentOpd ? state.currentOpd.nama_opd : 'OPD';
+      const th = lkjipState.tahun || lkjipPopulateTahun();
+      const bodyHtml = renderLkjipDocumentHtml(true);
+      const docxHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset="utf-8"><title>LKjIP ${escapeHtml(opdNama)} Tahun ${escapeHtml(th)}</title>
+        <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->
+        <style>
+          @page Section1 { size: 21.0cm 29.7cm; margin: 2.5cm 2.3cm 2.5cm 2.8cm; mso-page-orientation: portrait; }
+          div.Section1 { page: Section1; }
+          body { font-family: Cambria, Georgia, 'Times New Roman', serif; font-size: 11pt; line-height: 1.45; color: #1A1A1A; }
+          table.exec-tbl { width: 100%; border-collapse: collapse; margin-top: 6pt; }
+          table.exec-tbl thead { display: table-header-group; }
+          table.exec-tbl tr { page-break-inside: avoid; }
+          table.ttd { width: 100%; border-collapse: collapse; font-size: 11pt; page-break-inside: avoid; }
+        </style></head>
+        <body>${bodyHtml}</body></html>`;
+      const blob = new Blob(['\ufeff', docxHtml], { type: 'application/msword;charset=utf-8' });
+      const slug = opdNama.replace(/[^a-zA-Z0-9]+/g, '_');
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `LKjIP_${slug}_Tahun_${th}.doc`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(link.href);
     }
 
   </script>
